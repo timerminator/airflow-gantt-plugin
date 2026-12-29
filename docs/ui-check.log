@@ -624,6 +624,9 @@ Airflow: http://localhost:8080 | TZ: Asia/Yekaterinburg | ожидаемая д�
   [OK]   На странице графа показан query id
   [OK]   На странице графа есть ссылка возврата к SQL-запросам
   [OK]   Тултип узла графа — форматированный HTML, а не теги в тексте
+  [OK]   Колесо мыши приближает граф
+  [OK]   Колесо мыши отдаляет граф
+  [OK]   Узел графа перетаскивается нажатием и удержанием кнопки мыши
   [OK]   Возврат с графа Impala к SQL-запросам задачи работает
   [OK]   Ссылка «К задачам запуска» ведёт на детальную страницу рана
   [OK]   Возврат со страницы SQL-запросов к задачам запуска работает
@@ -659,7 +662,7 @@ Airflow: http://localhost:8080 | TZ: Asia/Yekaterinburg | ожидаемая д�
          Cannot set properties of undefined (setting 'autocomplete')
          Cannot set properties of undefined (setting 'autocomplete')
 
-Итог: 654 проверок пройдено, 0 провалено.
+Итог: 657 проверок пройдено, 0 провалено.
 {
   "base_url": "http://localhost:8080",
   "screenshots": [
@@ -2069,6 +2072,6 @@ Airflow: http://localhost:8080 | TZ: Asia/Yekaterinburg | ожидаемая д�
     "id": "a240988505b05192:4c11b10a00000000"
   },
   "console_noise_ignored": 66,
-  "passed": 654,
+  "passed": 657,
   "failed": 0
 }

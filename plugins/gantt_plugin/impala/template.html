@@ -353,7 +353,7 @@
     <div class="vendor-error" id="vendorError" hidden>
       The bundled graph library failed to load. Re-generate the file so vis-network is inlined, or open the page with internet access.
     </div>
-    <div class="hint-chip" id="hintChip">Drag to pan &middot; scroll to zoom &middot; click a node for details</div>
+    <div class="hint-chip" id="hintChip">Drag a node to move it &middot; drag the canvas to pan &middot; scroll to zoom &middot; click a node for details</div>
     <div class="legend" id="legend"></div>
     <div class="zoom-ctl">
       <button id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
@@ -1079,7 +1079,7 @@
         keyboard: false,
         zoomView: true,
         dragView: true,
-        dragNodes: false,
+        dragNodes: true,
         multiselect: false
       },
       nodes: {
@@ -1098,6 +1098,13 @@
       if (params.nodes && params.nodes.length) selectNode(params.nodes[0]);
       else clearDetails();
     });
+
+    // Small hook for browser checks / console: scale and node positions.
+    window.__impalaDebug = {
+      getScale: function () { return network.getScale(); },
+      nodeDom: function (id) { return network.canvasToDOM(network.getPositions([id])[id]); },
+      nodePosition: function (id) { return network.getPositions([id])[id]; }
+    };
 
     renderLegend(q);
     fitSoon();

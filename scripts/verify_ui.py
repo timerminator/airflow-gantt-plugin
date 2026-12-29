@@ -748,6 +748,32 @@ def main() -> int:
                         break
                 checker.check(tip_ok is not None and tip_ok["bold"] >= 1 and not tip_ok["raw"],
                               "Тултип узла графа — форматированный HTML, а не теги в тексте", str(tip_ok))
+                # Wheel zoom in/out and node dragging.
+                scale0 = page.evaluate("() => window.__impalaDebug.getScale()")
+                canvas.hover(position={"x": box["width"] / 2, "y": box["height"] / 2})
+                page.mouse.wheel(0, -240)
+                page.wait_for_timeout(400)
+                scale1 = page.evaluate("() => window.__impalaDebug.getScale()")
+                checker.check(scale1 > scale0 * 1.05, "Колесо мыши приближает граф", f"{scale0} -> {scale1}")
+                page.mouse.wheel(0, 480)
+                page.wait_for_timeout(400)
+                scale2 = page.evaluate("() => window.__impalaDebug.getScale()")
+                checker.check(scale2 < scale1, "Колесо мыши отдаляет граф", f"{scale1} -> {scale2}")
+                node_id = page.evaluate(
+                    "() => JSON.parse(document.getElementById('profile-data').textContent).queries[0].nodes[0].id"
+                )
+                pos0 = page.evaluate("(id) => window.__impalaDebug.nodePosition(id)", node_id)
+                dom = page.evaluate("(id) => window.__impalaDebug.nodeDom(id)", node_id)
+                # canvasToDOM is relative to the canvas element; the mouse needs page coords.
+                nx, ny = box["x"] + dom["x"], box["y"] + dom["y"]
+                page.mouse.move(nx, ny)
+                page.mouse.down()
+                page.mouse.move(nx + 70, ny + 45, steps=8)
+                page.mouse.up()
+                page.wait_for_timeout(300)
+                pos1 = page.evaluate("(id) => window.__impalaDebug.nodePosition(id)", node_id)
+                moved = abs(pos1["x"] - pos0["x"]) + abs(pos1["y"] - pos0["y"])
+                checker.check(moved > 20, "Узел графа перетаскивается нажатием и удержанием кнопки мыши", f"delta={moved}")
                 page.mouse.move(10, 10)
                 page.wait_for_timeout(200)
                 shot("gantt-query-graph.png")

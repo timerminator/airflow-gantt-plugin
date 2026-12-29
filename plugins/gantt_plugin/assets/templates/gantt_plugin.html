@@ -1,0 +1,208 @@
+{% extends "airflow/main.html" %}
+
+{% block page_title %}Диаграмма Ганта · {{ selected_date_label }} — {{ appbuilder.app_name }}{% endblock %}
+
+{% block head_css %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('gantt.static', filename='gantt.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="col-xs-12 gantt-page">
+
+  {% if error %}
+  <div class="gantt-alert" role="alert">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <section class="gantt-card gantt-card--main" aria-labelledby="gantt-chart-title">
+    <div class="gantt-card-head">
+      <div class="gantt-card-heading">
+        <h1 class="gantt-card-title" id="gantt-chart-title">
+          <i class="fa fa-bar-chart" aria-hidden="true"></i>
+          Лента DAG-ранов
+        </h1>
+        <div class="gantt-card-sub">
+          <span><i class="fa fa-calendar-o" aria-hidden="true"></i> {{ selected_date_long }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span><i class="fa fa-clock-o" aria-hidden="true"></i> {{ timezone_name }} ({{ timezone_offset }})</span>
+        </div>
+      </div>
+
+      <div class="gantt-card-tools">
+        {% if runs and legend %}
+        <div class="gantt-legend gantt-legend--inline" aria-label="Легенда статусов">
+          <span class="gantt-legend-title">Статусы:</span>
+          {% for item in legend %}
+          <span class="gantt-legend-item state-{{ item.state_css }}">
+            <span class="gantt-legend-swatch" aria-hidden="true"></span>{{ item.state }}
+          </span>
+          {% endfor %}
+          {% if show_now_line %}
+          <span class="gantt-legend-item gantt-legend-now">
+            <span class="gantt-legend-now-line" aria-hidden="true"></span>сейчас
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="gantt-tools-main">
+          <form class="gantt-date-form gantt-date-form--card" method="get" action="{{ url_for('gantt.gantt_view') }}" id="gantt-date-form">
+            <label class="gantt-date-label" for="gantt-date">
+              <i class="fa fa-calendar-o" aria-hidden="true"></i>
+              Дата построения диаграммы
+            </label>
+            <div class="gantt-date-row">
+              <a class="gantt-icon-btn"
+                 href="{{ url_for('gantt.gantt_view', date=prev_date_iso) }}"
+                 title="Предыдущий день"
+                 aria-label="Предыдущий день">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+              </a>
+              <input class="gantt-date-input"
+                     type="date"
+                     id="gantt-date"
+                     name="date"
+                     value="{{ selected_date_iso }}"
+                     required
+                     aria-label="Дата построения диаграммы Ганта">
+              <a class="gantt-icon-btn"
+                 href="{{ url_for('gantt.gantt_view', date=next_date_iso) }}"
+                 title="Следующий день"
+                 aria-label="Следующий день">
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+              </a>
+              <button class="gantt-btn gantt-btn-primary" type="submit">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <span>Построить</span>
+              </button>
+              {% if not is_today %}
+              <a class="gantt-btn gantt-btn-ghost" href="{{ url_for('gantt.gantt_view') }}">
+                <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+                <span>Сегодня</span>
+              </a>
+              {% endif %}
+            </div>
+          </form>
+
+          {% if runs %}
+          <div class="gantt-zoom" role="group" aria-label="Масштаб диаграммы">
+            <span class="gantt-zoom-label" id="gantt-zoom-label">Масштаб</span>
+            <div class="gantt-zoom-buttons" aria-labelledby="gantt-zoom-label">
+              <button type="button" class="gantt-zoom-btn is-active" data-zoom="1" aria-pressed="true" title="Весь день (24 часа)">1×</button>
+              <button type="button" class="gantt-zoom-btn" data-zoom="4" aria-pressed="false" title="Приблизить в 4 раза (окно ~6 часов)">4×</button>
+              <button type="button" class="gantt-zoom-btn" data-zoom="12" aria-pressed="false" title="Приблизить в 12 раз (окно ~2 часа)">12×</button>
+              <button type="button" class="gantt-zoom-btn" data-zoom="24" aria-pressed="false" title="Приблизить в 24 раза (окно ~1 час)">24×</button>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if runs %}
+    <div class="gantt-scroll"
+         id="gantt-scroll"
+         tabindex="0"
+         role="region"
+         aria-label="Диаграмма Ганта DAG-ранов. Список прокручивается по вертикали, шкала времени закреплена сверху. Для приближения используйте кнопки масштаба.">
+      <div class="gantt{% if show_now_line %} gantt--now{% endif %}"
+           id="gantt-chart"
+           data-focus-pct="{{ focus_pct }}"
+           {% if show_now_line %}style="--now-x: {{ now_pct }}%;"{% endif %}>
+
+        <div class="gantt-head" role="row">
+          <div class="gantt-lane-label gantt-head-label" role="columnheader">DAG-ран</div>
+          <div class="gantt-head-track" role="columnheader" aria-label="Шкала времени, {{ timezone_name }}">
+            {% for tick in ticks %}
+            <span class="gantt-tick{% if tick.edge %} is-{{ tick.edge }}{% endif %}" style="left: {{ tick.left }}%;">{{ tick.label }}</span>
+            {% endfor %}
+            {% if show_now_line %}
+            <span class="gantt-now-chip {{ now_chip_class }}" style="left: {{ now_pct }}%;">Сейчас · {{ now_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% for run in runs %}
+        {% set run_url = url_for('gantt.run_detail', dag_id=run.dag_id, run_id=run.run_id, date=selected_date_iso) %}
+        <div class="gantt-row gantt-run-row" role="row">
+          <a class="gantt-lane-label gantt-run-label state-{{ run.state_css }}"
+             href="{{ run_url }}"
+             role="rowheader"
+             aria-label="{{ run.dag_id }}, запуск {{ run.run_id }}: {{ run.state }}, {{ run.range_label }}, длительность {{ run.duration_label }}. Открыть детализацию по задачам">
+            <span class="gantt-run-dag" title="{{ run.dag_id }}">{{ run.dag_id }}</span>
+            <span class="gantt-run-meta">
+              <span class="gantt-badge state-{{ run.state_css }}">{{ run.state }}</span>
+              <span class="gantt-run-range" title="Старт – окончание">{{ run.range_label }}</span>
+              <span class="gantt-run-duration" title="Длительность DAG-рана">{{ run.duration_label }}</span>
+              <i class="fa fa-chevron-right gantt-run-open" aria-hidden="true"></i>
+            </span>
+          </a>
+          <div class="gantt-track gantt-run-track" role="cell">
+            {% if run.bar %}
+            <a class="gantt-bar gantt-bar-run state-{{ run.bar.state_css }}{% if run.bar.is_instant %} is-instant{% endif %}"
+               href="{{ run_url }}"
+               style="left: {{ run.bar.left }}%; width: {{ run.bar.width }}%;"
+               aria-label="{{ run.dag_id }}, {{ run.range_label }}, {{ run.state }}, длительность {{ run.duration_label }}. Открыть задачи запуска"
+               data-tip="{{ run.bar.tip | tojson | forceescape }}">
+              <span class="gantt-bar-label">{{ run.bar.label }}</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <div class="gantt-card-foot">
+      <div class="gantt-note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        <span>
+          Строка — один DAG-ран: полоса от старта до завершения (для выполняющихся — до текущего момента).
+          Наведите курсор на полосу, чтобы увидеть подробности, или нажмите на строку — откроется отдельная
+          страница с диаграммой Ганта задач этого запуска. Если запусков много, список прокручивается внутри
+          карточки, а шкала времени остаётся на месте; кнопки масштаба приближают область запусков.
+        </span>
+      </div>
+      <div class="gantt-generated">Данные на {{ generated_at }} · {{ timezone_name }} ({{ timezone_offset }})</div>
+    </div>
+    {% else %}
+    <div class="gantt-empty gantt-empty--inline" aria-labelledby="gantt-empty-title">
+      <div class="gantt-empty-art" aria-hidden="true">
+        <i class="fa fa-calendar-o"></i>
+      </div>
+      <h2 class="gantt-empty-title" id="gantt-empty-title">За этот день запусков нет</h2>
+      <p class="gantt-empty-text">
+        DAG-раны, которые начали выполняться <strong>{{ selected_date_label }}</strong>, не найдены.
+        Выберите другую дату в календаре или запустите DAG — например, демо-пайплайны из папки <code>dags/</code>.
+      </p>
+      <div class="gantt-empty-actions">
+        {% if not is_today %}
+        <a class="gantt-btn gantt-btn-outline" href="{{ url_for('gantt.gantt_view') }}">
+          <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+          <span>Показать сегодня</span>
+        </a>
+        {% endif %}
+        <a class="gantt-btn gantt-btn-outline" href="{{ url_for('gantt.gantt_view', date=prev_date_iso) }}">
+          <i class="fa fa-chevron-left" aria-hidden="true"></i>
+          <span>За {{ prev_date_iso }}</span>
+        </a>
+        <a class="gantt-btn gantt-btn-outline" href="{{ url_for('gantt.gantt_view', date=next_date_iso) }}">
+          <span>За {{ next_date_iso }}</span>
+          <i class="fa fa-chevron-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block tail_js %}
+  {{ super() }}
+  <script src="{{ url_for('gantt.static', filename='gantt.js') }}"></script>
+{% endblock %}

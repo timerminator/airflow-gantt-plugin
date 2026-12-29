@@ -1,0 +1,109 @@
+{% extends "airflow/main.html" %}
+
+{% block page_title %}Граф выполнения Impala — {{ appbuilder.app_name }}{% endblock %}
+
+{% block head_css %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('gantt.static', filename='gantt.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="col-xs-12 gantt-page gantt-impala-page">
+
+  <section class="gantt-card" aria-labelledby="gantt-impala-title">
+    <div class="gantt-card-head">
+      <div class="gantt-card-heading">
+        <h1 class="gantt-card-title" id="gantt-impala-title">
+          <i class="fa fa-sitemap" aria-hidden="true"></i>
+          Граф выполнения Impala
+        </h1>
+        <div class="gantt-card-sub">
+          <span><i class="fa fa-database" aria-hidden="true"></i> профиль из таблицы iquery по queryid</span>
+          <span class="gantt-sub-sep">•</span>
+          <span><i class="fa fa-info-circle" aria-hidden="true"></i> введите queryid или выберите профиль ниже</span>
+        </div>
+      </div>
+      <div class="gantt-card-tools">
+        <form class="gantt-date-form gantt-date-form--card gantt-queryid-form" method="get" action="{{ form_action }}">
+          <label class="gantt-date-label" for="gantt-queryid-input">
+            <i class="fa fa-sitemap" aria-hidden="true"></i>
+            Query ID профиля Impala
+          </label>
+          <div class="gantt-date-row">
+            <input class="gantt-date-input gantt-queryid-input"
+                   id="gantt-queryid-input"
+                   name="queryid"
+                   type="text"
+                   placeholder="xxxxxxxxxxxxxxxx:yyyyyyyyyyyyyyyy"
+                   spellcheck="false"
+                   autocomplete="off"
+                   required
+                   aria-label="Query ID профиля Impala">
+            <button class="gantt-btn gantt-btn-primary" type="submit">
+              <i class="fa fa-sitemap" aria-hidden="true"></i>
+              <span>Построить граф</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if load_error %}
+    <div class="gantt-alert gantt-alert--error" role="alert">
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <span>{{ load_error }}</span>
+    </div>
+    {% endif %}
+
+    {% if profiles %}
+    <div class="gantt-profiles" role="list" aria-label="Профили Impala в таблице iquery">
+      <div class="gantt-profiles-head" role="row">
+        <span>Query ID</span>
+        <span class="gantt-profiles-hint">{{ profiles|length }} профиль(ей) в iquery</span>
+      </div>
+      {% for queryid in profiles %}
+      <div class="gantt-profile-row" role="listitem">
+        <span class="gantt-profile-id" title="{{ queryid }}">{{ queryid }}</span>
+        <a class="gantt-btn gantt-btn-outline gantt-profile-open"
+           href="{{ url_for('gantt.impala_graph', queryid=queryid) }}">
+          <i class="fa fa-sitemap" aria-hidden="true"></i>
+          <span>Открыть граф</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif not load_error %}
+    <div class="gantt-empty gantt-empty--inline" aria-labelledby="gantt-impala-empty-title">
+      <div class="gantt-empty-art" aria-hidden="true">
+        <i class="fa fa-database"></i>
+      </div>
+      <h2 class="gantt-empty-title" id="gantt-impala-empty-title">В таблице iquery пока нет профилей</h2>
+      <p class="gantt-empty-text">
+        Таблица <code>iquery (queryid, queryprofile)</code> пуста или ещё не создана.
+        На демо-стенде её создаёт и наполняет засев
+        (<code>scripts/seed_demo_runs.py</code>); в бою профили Impala кладёт ваш пайплайн.
+        После этого здесь появится список профилей, а граф можно построить по любому queryid через форму выше.
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="gantt-card-foot">
+      <div class="gantt-note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        <span>
+          Граф строится по текстовому профилю Impala из таблицы <code>iquery</code>: операторы плана,
+          фрагменты, JOIN BUILD и ROOT SINK, метрики ExecSummary и per-instance counters.
+          На странице графа можно ввести другой queryid и перестроить граф без возврата сюда.
+          Ссылки на граф также есть у SQL-запросов с <code>queryid</code> на странице
+          <a href="{{ url_for('gantt.gantt_view') }}">ленты DAG-ранов</a> → задачи запуска → SQL-запросы задачи.
+        </span>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block tail_js %}
+  {{ super() }}
+{% endblock %}

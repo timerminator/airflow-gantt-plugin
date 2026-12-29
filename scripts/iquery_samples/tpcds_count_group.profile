@@ -1,0 +1,5376 @@
+Query (id=7040d1f43aed2f6d:25a35ee300000000):
+  DEBUG MODE WARNING: Query profile created while running a DEBUG build of Impala. Use RELEASE builds to measure query performance.
+  Summary:
+    Session ID: d5429d649946e552:285f1eba1eed4db0
+    Session Type: HIVESERVER2
+    HiveServer2 Protocol Version: V6
+    Start Time: 2026-08-02 18:55:00.022451000
+    End Time: 2026-08-02 18:55:02.638196000
+    Duration: 2s615ms (2615745 us)
+    Query Type: QUERY
+    Query State: FINISHED
+    Impala Query State: FINISHED
+    Query Status: OK
+    Impala Version: impalad version 5.0.0-SNAPSHOT DEBUG (build 38c998ec9c2c6df4dee438bbcc4496ae22d22881)
+    User: surya
+    Connected User: surya
+    Delegated User: 
+    Network Address: 127.0.0.1:39064
+    Default Db: default
+    Sql Statement: SELECT COUNT(*), ss_sold_date_sk FROM tpcds_parquet.store_sales GROUP BY ss_sold_date_sk
+    Coordinator: surya-Precision-5560:27000
+    Query Options (set by configuration): MT_DOP=4,TIMEZONE=America/Los_Angeles,CLIENT_IDENTIFIER=Impala Shell v5.0.0-SNAPSHOT (38c998e) built on Monday 03 August 2026 06:37:35 AM IST,PREAGG_BYTES_LIMIT=0,SORT_RUN_BYTES_LIMIT=0,TARGETED_KUDU_SCAN_RANGE_LENGTH=0
+    Query Options (set by configuration and planner): MT_DOP=4,TIMEZONE=America/Los_Angeles,CLIENT_IDENTIFIER=Impala Shell v5.0.0-SNAPSHOT (38c998e) built on Monday 03 August 2026 06:37:35 AM IST,PREAGG_BYTES_LIMIT=0,SORT_RUN_BYTES_LIMIT=0,TARGETED_KUDU_SCAN_RANGE_LENGTH=0,MINMAX_FILTER_THRESHOLD=0.5,MINMAX_FILTERING_LEVEL=PAGE
+    Tables Queried: tpcds_parquet.store_sales
+    Select Columns: tpcds_parquet.store_sales.ss_sold_date_sk
+    Aggregate Columns: tpcds_parquet.store_sales.ss_sold_date_sk
+    Plan: 
+----------------
+Max Per-Host Resource Reservation: Memory=20.25MB Threads=9
+Per-Host Resource Estimates: Memory=152MB
+Codegen disabled by planner
+Analyzed query: SELECT count(*), ss_sold_date_sk FROM tpcds_parquet.store_sales
+GROUP BY ss_sold_date_sk
+
+F02:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
+|  Per-Instance Resources: mem-estimate=4.19MB mem-reservation=4.00MB thread-reservation=1
+PLAN-ROOT SINK
+|  output exprs: count(*), ss_sold_date_sk
+|  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
+|
+04:EXCHANGE [UNPARTITIONED]
+|  mem-estimate=199.12KB mem-reservation=0B thread-reservation=0
+|  tuple-ids=1 row-size=12B cardinality=1.82K
+|  in pipelines: 03(GETNEXT)
+|
+F01:PLAN FRAGMENT [HASH(ss_sold_date_sk)] hosts=3 instances=12
+Per-Instance Resources: mem-estimate=10.19MB mem-reservation=1.94MB thread-reservation=1
+03:AGGREGATE [FINALIZE]
+|  output: count:merge(*)
+|  group by: ss_sold_date_sk
+|  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
+|  tuple-ids=1 row-size=12B cardinality=1.82K
+|  in pipelines: 03(GETNEXT), 00(OPEN)
+|
+02:EXCHANGE [HASH(ss_sold_date_sk)]
+|  mem-estimate=199.12KB mem-reservation=0B thread-reservation=0
+|  tuple-ids=1 row-size=12B cardinality=1.82K
+|  in pipelines: 00(GETNEXT)
+|
+F00:PLAN FRAGMENT [RANDOM] hosts=3 instances=12
+Per-Instance Resources: mem-estimate=26.75MB mem-reservation=2.12MB thread-reservation=1
+01:AGGREGATE [STREAMING]
+|  output: sum_init_zero(tpcds_parquet.store_sales.stats: num_rows)
+|  group by: ss_sold_date_sk
+|  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
+|  tuple-ids=1 row-size=12B cardinality=1.82K
+|  in pipelines: 00(GETNEXT)
+|
+00:SCAN HDFS [tpcds_parquet.store_sales, RANDOM]
+   HDFS partitions=1824/1824 files=1824 size=199.48MB
+   stored statistics:
+     table: rows=2.88M size=199.48MB
+     partitions: 1824/1824 rows=2.88M
+     columns: all
+   extrapolated-rows=disabled max-scan-range-rows=130.09K
+   mem-estimate=16.00MB mem-reservation=128.00KB thread-reservation=0
+   tuple-ids=0 row-size=12B cardinality=1.82K
+   in pipelines: 00(GETNEXT)
+----------------
+    Estimated Per-Host Mem: 159354496
+    Request Pool: default-pool
+    Per Host Min Memory Reservation: surya-Precision-5560:27002(16.25 MB) surya-Precision-5560:27001(16.25 MB) surya-Precision-5560:27000(20.25 MB)
+    Per Host Number of Fragment Instances: surya-Precision-5560:27002(8) surya-Precision-5560:27001(8) surya-Precision-5560:27000(9)
+    Admission result: Admitted immediately
+    Cluster Memory Admitted: 455.92 MB
+    Executor Group: default
+    Number of running queries in designated executor group when admitted: 1
+    ExecSummary: 
+Operator              #Hosts  #Inst   Avg Time   Max Time  #Rows  Est. #Rows   Peak Mem  Est. Peak Mem  Detail                    
+----------------------------------------------------------------------------------------------------------------------------------
+F02:ROOT                   1      1  325.020us  325.020us                       4.01 MB        4.00 MB                            
+04:EXCHANGE                1      1  726.053us  726.053us  1.82K       1.82K    1.19 MB      199.12 KB  UNPARTITIONED             
+F01:EXCHANGE SENDER        3     12  186.531us  225.113us                       1.13 KB       64.00 KB                            
+03:AGGREGATE               3     12    1.160ms    1.692ms  1.82K       1.82K    2.08 MB       10.00 MB  FINALIZE                  
+02:EXCHANGE                3     12   71.218us   83.887us  1.82K       1.82K  128.00 KB      199.12 KB  HASH(ss_sold_date_sk)     
+F00:EXCHANGE SENDER        3     12  208.612us  244.180us                       3.68 KB      768.00 KB                            
+01:AGGREGATE               3     12    2.567ms    3.373ms  1.82K       1.82K    2.02 MB       10.00 MB  STREAMING                 
+00:SCAN HDFS               3     12  645.271ms  664.306ms  1.82K       1.82K  132.00 KB       16.00 MB  tpcds_parquet.store_sales
+    Errors: 
+    Query Compilation: 1s783ms
+       - Metadata of all 1 tables cached: 1s222ms (1s222ms)
+       - Analysis finished: 1s396ms (173.507ms)
+       - Authorization finished (noop): 1s397ms (962.466us)
+       - Value transfer graph computed: 1s415ms (18.626ms)
+       - Single node plan created: 1s653ms (237.299ms)
+       - Runtime filters computed: 1s660ms (7.536ms)
+       - Distributed plan created: 1s662ms (1.285ms)
+       - Parallel plans created: 1s682ms (20.585ms)
+       - Planning finished: 1s783ms (101.275ms)
+    Query Timeline: 2s672ms
+       - Query submitted: 56.528us (56.528us)
+       - Planning finished: 1s809ms (1s809ms)
+       - Submit for admission: 1s810ms (876.215us)
+       - Completed admission: 1s814ms (3.912ms)
+       - Ready to start on 3 backends: 1s814ms (493.999us)
+       - All 3 execution backends (25 fragment instances) started: 1s832ms (17.315ms)
+       - Rows available: 2s533ms (701.318ms)
+       - First row fetched: 2s612ms (79.271ms)
+       - Last row fetched: 2s612ms (77.381us)
+       - Released admission control resources: 2s615ms (2.940ms)
+       - Unregister query: 2s672ms (57.089ms)
+     - AdmissionControlTimeSinceLastUpdate: 85.000ms
+     - ComputeScanRangeAssignmentTimer: 2.526ms
+    Frontend:
+      Referenced Tables: tpcds_parquet.store_sales
+      Original Table Versions: tpcds_parquet.store_sales, 1886, 1785722101020, Sun Aug 02 18:55:01 PDT 2026
+      Catalog Service ID: b7964dc6e6114afd:9d7e6d6fc67ae3ad
+       - CatalogFetch.ColumnStats.Hits: 0
+       - CatalogFetch.ColumnStats.Misses: 23
+       - CatalogFetch.ColumnStats.Requests: 23
+       - CatalogFetch.ColumnStats.Time: 15ms
+       - CatalogFetch.Config.Hits: 0
+       - CatalogFetch.Config.Misses: 1
+       - CatalogFetch.Config.Requests: 1
+       - CatalogFetch.Config.Time: 5ms
+       - CatalogFetch.DatabaseList.Hits: 0
+       - CatalogFetch.DatabaseList.Misses: 1
+       - CatalogFetch.DatabaseList.Requests: 1
+       - CatalogFetch.DatabaseList.Time: 30ms
+       - CatalogFetch.PartitionLists.Hits: 0
+       - CatalogFetch.PartitionLists.Misses: 1
+       - CatalogFetch.PartitionLists.Requests: 1
+       - CatalogFetch.PartitionLists.Time: 25ms
+       - CatalogFetch.Partitions.Hits: 1824
+       - CatalogFetch.Partitions.Misses: 1824
+       - CatalogFetch.Partitions.Requests: 3648
+       - CatalogFetch.Partitions.Time: 159ms
+       - CatalogFetch.RPCs.Bytes: 1.18 MB (1237818)
+       - CatalogFetch.RPCs.Requests: 7
+       - CatalogFetch.RPCs.Time: 1s000ms
+       - CatalogFetch.StorageLoad.Time: 523ms
+       - CatalogFetch.TableList.Hits: 0
+       - CatalogFetch.TableList.Misses: 2
+       - CatalogFetch.TableList.Requests: 2
+       - CatalogFetch.TableList.Time: 17ms
+       - CatalogFetch.Tables.Hits: 0
+       - CatalogFetch.Tables.Misses: 1
+       - CatalogFetch.Tables.Requests: 1
+       - CatalogFetch.Tables.Time: 962ms
+       - ExecutorGroupsConsidered: 1 (1)
+      Executor group 1:
+        Verdict: Match
+         - MemoryAsk: 455.92 MB (478063488)
+         - MemoryMax: 8589934592.00 GB (9223372036854775807)
+      PlannerInfo:
+        PlannerType: OriginalPlanner
+  ImpalaServer:
+     - ClientFetchWaitTimeStats: (Avg: 79.066ms ; Min: 79.066ms ; Max: 79.066ms ; Sum: 79.066ms ; Number of samples: 1)
+     - GetInFlightProfileTimeStats: 0.000ns (Number of samples: 0)
+     - ClientFetchLockWaitTimer: 250.000ns
+     - ClientFetchWaitTimer: 79.066ms
+     - NumRowsFetched: 1.82K (1824)
+     - NumRowsFetchedFromCache: 0 (0)
+     - RPCCount: 13 (13)
+     - RPCReadTimer: 46.000us
+     - RPCWriteTimer: 389.000us
+     - RowMaterializationRate: 470.93 K/sec
+     - RowMaterializationTimer: 3.873ms
+  Execution Profile 7040d1f43aed2f6d:25a35ee300000000:
+    Profile Type: UNAGGREGATED
+    Profile Version: 1
+    Number of filters: 0
+    Filter routing table: 
+ ID  Src. Node  Tgt. Node(s)  Eff. Tgt. Node(s)  Target type  Partition filter  Pending (Expected)  First arrived  Completed  Enabled  Bloom Size  Est fpp  Min value  Max value   In-list size
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    Backend startup latencies: Count: 3, sum: 45ms, min / max: 13ms / 17ms, 25th %-ile: 13ms, 50th %-ile: 15ms, 75th %-ile: 15ms, 90th %-ile: 17ms, 95th %-ile: 17ms, 99.9th %-ile: 17ms
+    Slowest backend to start up: surya-Precision-5560:27000
+    Per Node Peak Memory Usage: surya-Precision-5560:27000(21.32 MB) surya-Precision-5560:27001(16.49 MB) surya-Precision-5560:27002(17.21 MB)
+    Per Node Bytes Read: surya-Precision-5560:27000(47.54 MB) surya-Precision-5560:27001(47.72 MB) surya-Precision-5560:27002(47.59 MB)
+    Per Node User Time: surya-Precision-5560:27000(92.889ms) surya-Precision-5560:27001(104.092ms) surya-Precision-5560:27002(95.994ms)
+    Per Node System Time: surya-Precision-5560:27000(18.265ms) surya-Precision-5560:27001(5.098ms) surya-Precision-5560:27002(15.801ms)
+    Backend CPU Info: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 cores) (3)
+    Backend OS Info: Ubuntu 20.04.6 LTS (3)
+     - ExecQueryRPCSizes: (Avg: 437.19 KB (447682) ; Min: 437.08 KB (447575) ; Max: 437.39 KB (447889) ; Sum: 1.28 MB (1343046) ; Number of samples: 3)
+     - ExchangeScanRatio: 0.00
+     - FiltersReceived: 0 (0)
+     - FinalizationTimer: 0.000ns
+     - InnerNodeSelectivityRatio: 1.02
+     - NumBackends: 3 (3)
+     - NumCompletedBackends: 3 (3)
+     - NumFragmentInstances: 25 (25)
+     - NumFragments: 3 (3)
+     - TotalBytesRead: 142.85 MB (149785918)
+     - TotalBytesSent: 52.02 KB (53269)
+     - TotalCpuTime: 332.139ms
+     - TotalInnerBytesSent: 26.24 KB (26869)
+     - TotalScanBytesSent: 25.78 KB (26400)
+    Per Node Profiles:
+      surya-Precision-5560:27000:
+        OS Info: Ubuntu 20.04.6 LTS
+        CPU Info: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 cores)
+         - HostCpuIoWaitPercentage (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+         - HostCpuSysPercentage (50.000ms): 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6
+         - HostCpuUserPercentage (50.000ms): 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 59, 59, 59, 59, 59, 59
+         - HostDiskReadThroughput (50.000ms): 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 1.41 MB/sec, 9.69 MB/sec, 9.69 MB/sec, 9.69 MB/sec, 9.69 MB/sec, 9.69 MB/sec, 9.69 MB/sec
+         - HostDiskWriteThroughput (50.000ms): 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 440.00 KB/sec, 171.64 KB/sec, 171.64 KB/sec, 171.64 KB/sec, 171.64 KB/sec, 171.64 KB/sec, 171.64 KB/sec
+         - HostNetworkRx (50.000ms): 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 481.00 B/sec, 481.00 B/sec, 481.00 B/sec, 481.00 B/sec, 481.00 B/sec, 481.00 B/sec
+         - HostNetworkTx (50.000ms): 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec
+         - AdmissionSlots: 4 (4)
+         - BloomFilterBytes: 0
+         - InListFilterItems: 0 (0)
+         - ScratchBytesRead: 0
+         - ScratchBytesReadUseLocalDisk: 0
+         - ScratchBytesReadUseMem: 0
+         - ScratchBytesWritten: 0
+         - ScratchFileUsedBytes: 0
+         - ScratchReads: 0 (0)
+         - ScratchReadsUseLocalDisk: 0 (0)
+         - ScratchReadsUseMem: 0 (0)
+         - ScratchWrites: 0 (0)
+         - TotalEncryptionTime: 0.000ns
+         - TotalReadBlockTime: 0.000ns
+         - UncompressedScratchBytesWritten: 0
+        Buffer pool:
+           - AllocTime: 0.000ns
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 0
+           - CumulativeAllocations: 0 (0)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 0
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 0
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - ReservationLimit: 0
+           - SystemAllocTime: 0.000ns
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+        JVM:
+           - GcCount: 0 (0)
+           - GcNumInfoThresholdExceeded: 0 (0)
+           - GcNumWarnThresholdExceeded: 0 (0)
+           - GcTimeMillis: 0
+           - GcTotalExtraSleepTimeMillis: 0
+        Fragment F02:
+        Fragment F01:
+        Fragment F00:
+      surya-Precision-5560:27001:
+        OS Info: Ubuntu 20.04.6 LTS
+        CPU Info: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 cores)
+         - HostCpuIoWaitPercentage (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+         - HostCpuSysPercentage (50.000ms): 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5
+         - HostCpuUserPercentage (50.000ms): 37, 37, 37, 37, 37, 37, 37, 37, 37, 59, 59, 59, 59, 59
+         - HostDiskReadThroughput (50.000ms): 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec
+         - HostDiskWriteThroughput (50.000ms): 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec
+         - HostNetworkRx (50.000ms): 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 187.00 B/sec, 516.00 B/sec, 516.00 B/sec, 516.00 B/sec, 516.00 B/sec, 516.00 B/sec
+         - HostNetworkTx (50.000ms): 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 171.00 B/sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec
+         - AdmissionSlots: 4 (4)
+         - BloomFilterBytes: 0
+         - InListFilterItems: 0 (0)
+         - ScratchBytesRead: 0
+         - ScratchBytesReadUseLocalDisk: 0
+         - ScratchBytesReadUseMem: 0
+         - ScratchBytesWritten: 0
+         - ScratchFileUsedBytes: 0
+         - ScratchReads: 0 (0)
+         - ScratchReadsUseLocalDisk: 0 (0)
+         - ScratchReadsUseMem: 0 (0)
+         - ScratchWrites: 0 (0)
+         - TotalEncryptionTime: 0.000ns
+         - TotalReadBlockTime: 0.000ns
+         - UncompressedScratchBytesWritten: 0
+        Buffer pool:
+           - AllocTime: 0.000ns
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 0
+           - CumulativeAllocations: 0 (0)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 0
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 0
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - ReservationLimit: 0
+           - SystemAllocTime: 0.000ns
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+        JVM:
+           - GcCount: 0 (0)
+           - GcNumInfoThresholdExceeded: 0 (0)
+           - GcNumWarnThresholdExceeded: 0 (0)
+           - GcTimeMillis: 0
+           - GcTotalExtraSleepTimeMillis: 0
+        Fragment F01:
+        Fragment F00:
+      surya-Precision-5560:27002:
+        OS Info: Ubuntu 20.04.6 LTS
+        CPU Info: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 cores)
+         - HostCpuIoWaitPercentage (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+         - HostCpuSysPercentage (50.000ms): 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5
+         - HostCpuUserPercentage (50.000ms): 35, 35, 35, 35, 35, 35, 35, 35, 59, 59, 59, 59, 59, 59
+         - HostDiskReadThroughput (50.000ms): 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 1.40 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec, 9.92 MB/sec
+         - HostDiskWriteThroughput (50.000ms): 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 439.12 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec, 184.00 KB/sec
+         - HostNetworkRx (50.000ms): 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 188.00 B/sec, 514.00 B/sec, 514.00 B/sec, 514.00 B/sec, 514.00 B/sec, 514.00 B/sec, 514.00 B/sec
+         - HostNetworkTx (50.000ms): 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 172.00 B/sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec, 0.00 /sec
+         - AdmissionSlots: 4 (4)
+         - BloomFilterBytes: 0
+         - InListFilterItems: 0 (0)
+         - ScratchBytesRead: 0
+         - ScratchBytesReadUseLocalDisk: 0
+         - ScratchBytesReadUseMem: 0
+         - ScratchBytesWritten: 0
+         - ScratchFileUsedBytes: 0
+         - ScratchReads: 0 (0)
+         - ScratchReadsUseLocalDisk: 0 (0)
+         - ScratchReadsUseMem: 0 (0)
+         - ScratchWrites: 0 (0)
+         - TotalEncryptionTime: 0.000ns
+         - TotalReadBlockTime: 0.000ns
+         - UncompressedScratchBytesWritten: 0
+        Buffer pool:
+           - AllocTime: 0.000ns
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 0
+           - CumulativeAllocations: 0 (0)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 0
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 0
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - ReservationLimit: 0
+           - SystemAllocTime: 0.000ns
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+        JVM:
+           - GcCount: 0 (0)
+           - GcNumInfoThresholdExceeded: 0 (0)
+           - GcNumWarnThresholdExceeded: 0 (0)
+           - GcTimeMillis: 0
+           - GcTotalExtraSleepTimeMillis: 0
+        Fragment F01:
+        Fragment F00:
+    Averaged Fragment F02:(Total: 737.942ms, non-child: 258.464us, % non-child: 0.04%)
+      split sizes:  min: 0, max: 0, avg: 0, stddev: 0
+      completion times: min:782.311ms  max:782.311ms  mean: 782.311ms  stddev:0.000ns
+      execution rates: min:0.00 /sec  max:0.00 /sec  mean:0.00 /sec  stddev:0.00 /sec
+      num instances: 1
+       - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+       - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+       - AverageThreadTokens: 0.00
+       - BytesAssigned: 0
+       - CompletionTime: 782.311ms
+       - ExchangeScanRatio: 0.00
+       - ExecutionRate: 0.00 /sec
+       - InactiveTotalTime: 0.000ns
+       - PeakMemoryUsage: 5.20 MB (5455872)
+       - PeakReservation: 4.00 MB (4194304)
+       - PeakUsedReservation: 0
+       - PerHostPeakMemUsage: 21.32 MB (22352896)
+       - RowsProduced: 1.82K (1824)
+       - TotalNetworkReceiveTime: 660.750ms
+       - TotalNetworkSendTime: 0.000ns
+       - TotalStorageWaitTime: 0.000ns
+       - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+       - TotalThreadsMajorPageFaults: 0 (0)
+       - TotalThreadsMinorPageFaults: 4 (4)
+       - TotalThreadsTotalWallClockTime: 737.803ms
+         - TotalThreadsSysTime: 0.000ns
+         - TotalThreadsUserTime: 1.629ms
+       - TotalThreadsVoluntaryContextSwitches: 67 (67)
+       - TotalTime: 737.942ms
+      Fragment Instance Lifecycle Timings:
+         - ExecTime: 79.388ms
+           - ExecTreeExecTime: 2.771ms
+         - OpenTime: 658.425ms
+           - ExecTreeOpenTime: 658.367ms
+         - PrepareTime: 95.166us
+           - ExecTreePrepareTime: 54.018us
+      PLAN_ROOT_SINK:(Total: 76.546ms, non-child: 325.020us, % non-child: 0.42%)
+         - CreateResultSetTime: 139.267us
+         - InactiveTotalTime: 76.221ms
+         - PeakMemoryUsage: 4.01 MB (4202496)
+         - RowBatchGetWaitTime: 0.000ns
+         - RowBatchSendWaitTime: 0.000ns
+         - RowsSent: 1.82K (1824)
+         - RowsSentRate: 23.83 K/sec
+         - TotalTime: 76.546ms
+        Buffer pool:
+           - AllocTime: 23.635us
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 2.00 MB (2097152)
+           - CumulativeAllocations: 1 (1)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 4.00 MB (4194304)
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 2.00 MB (2097152)
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - ReservationLimit: 100.00 MB (104857600)
+           - SystemAllocTime: 23.057us
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+      EXCHANGE_NODE (id=4):(Total: 661.138ms, non-child: 726.053us, % non-child: 0.11%)
+         - ConvertRowBatchTime: 139.340us
+         - InactiveTotalTime: 660.411ms
+         - PeakMemoryUsage: 1.19 MB (1245184)
+         - RowsReturned: 1.82K (1824)
+         - RowsReturnedRate: 2.76 K/sec
+         - TotalTime: 661.138ms
+        Buffer pool:
+           - AllocTime: 417.918us
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 3.00 MB (3145728)
+           - CumulativeAllocations: 384 (384)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 1.19 MB (1245184)
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 1.19 MB (1245184)
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - SystemAllocTime: 289.189us
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+        Dequeue:
+           - FirstBatchWaitTime: 658.362ms
+           - TotalBytesDequeued: 37.41 KB (38304)
+           - TotalGetBatchTime: 660.725ms
+             - DataWaitTime: 660.411ms
+        Enqueue:
+           - DispatchTime: (Avg: 31.324us ; Min: 7.401us ; Max: 428.647us ; Sum: 6.014ms ; Number of samples: 192)
+           - DeserializeRowBatchTime: 1.234ms
+           - TotalBatchesEnqueued: 192 (192)
+           - TotalBatchesReceived: 192 (192)
+           - TotalBytesReceived: 26.24 KB (26869)
+           - TotalEarlySenders: 0 (0)
+           - TotalEosReceived: 12 (12)
+           - TotalHasDeferredRPCsTime: 0.000ns
+           - TotalHasPendingDeferredRPCsTime: 0.000ns
+           - TotalRPCsDeferred: 0 (0)
+    Coordinator Fragment F02:
+      Instance 7040d1f43aed2f6d:25a35ee300000000 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Fragment Instance Lifecycle Event Timeline: 747.996ms
+           - Prepare Finished: 10.129ms (10.129ms)
+           - Open Finished: 668.567ms (658.438ms)
+           - First Batch Produced: 670.040ms (1.472ms)
+           - First Batch Sent: 670.303ms (262.875us)
+           - ExecInternal Finished: 747.996ms (77.693ms)
+         - MemoryUsage (50.000ms): 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 8.00 KB, 4.02 MB, 4.02 MB
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 0.00
+         - BytesAssigned: 0
+         - CompletionTime: 782.311ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 5.20 MB (5455872)
+         - PeakReservation: 4.00 MB (4194304)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 1.82K (1824)
+         - TotalNetworkReceiveTime: 660.750ms
+         - TotalNetworkSendTime: 0.000ns
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 4 (4)
+         - TotalThreadsTotalWallClockTime: 737.803ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.629ms
+         - TotalThreadsVoluntaryContextSwitches: 67 (67)
+         - TotalTime: 737.942ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 79.388ms
+             - ExecTreeExecTime: 2.771ms
+           - OpenTime: 658.425ms
+             - ExecTreeOpenTime: 658.367ms
+           - PrepareTime: 95.166us
+             - ExecTreePrepareTime: 54.018us
+        PLAN_ROOT_SINK:
+           - CreateResultSetTime: 139.267us
+           - InactiveTotalTime: 76.221ms
+           - PeakMemoryUsage: 4.01 MB (4202496)
+           - RowBatchGetWaitTime: 0.000ns
+           - RowBatchSendWaitTime: 0.000ns
+           - RowsSent: 1.82K (1824)
+           - RowsSentRate: 23.83 K/sec
+           - TotalTime: 76.546ms
+          Buffer pool:
+             - AllocTime: 23.635us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 2.00 MB (2097152)
+             - CumulativeAllocations: 1 (1)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 4.00 MB (4194304)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 2.00 MB (2097152)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - ReservationLimit: 100.00 MB (104857600)
+             - SystemAllocTime: 23.057us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+        EXCHANGE_NODE (id=4):
+          Node Lifecycle Event Timeline: 671.721ms
+             - Open Started: 10.130ms (10.130ms)
+             - Open Finished: 668.496ms (658.365ms)
+             - First Batch Requested: 668.569ms (72.563us)
+             - First Batch Returned: 670.039ms (1.470ms)
+             - Last Batch Returned: 671.643ms (1.603ms)
+             - Closed: 671.721ms (77.841us)
+           - ConvertRowBatchTime: 139.340us
+           - InactiveTotalTime: 660.411ms
+           - PeakMemoryUsage: 1.19 MB (1245184)
+           - RowsReturned: 1.82K (1824)
+           - RowsReturnedRate: 2.76 K/sec
+           - TotalTime: 661.138ms
+          Buffer pool:
+             - AllocTime: 417.918us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 3.00 MB (3145728)
+             - CumulativeAllocations: 384 (384)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 1.19 MB (1245184)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 1.19 MB (1245184)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 289.189us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 658.362ms
+             - TotalBytesDequeued: 37.41 KB (38304)
+             - TotalGetBatchTime: 660.725ms
+               - DataWaitTime: 660.411ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 31.324us ; Min: 7.401us ; Max: 428.647us ; Sum: 6.014ms ; Number of samples: 192)
+             - DeserializeRowBatchTime: 1.234ms
+             - TotalBatchesEnqueued: 192 (192)
+             - TotalBatchesReceived: 192 (192)
+             - TotalBytesReceived: 26.24 KB (26869)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+    Averaged Fragment F01 [12 instances]:(Total: 673.765ms, non-child: 164.455us, % non-child: 0.02%)
+      split sizes:  min: 0, max: 0, avg: 0, stddev: 0
+      completion times: min:709.599ms  max:782.740ms  mean: 734.287ms  stddev:34.122ms
+      execution rates: min:0.00 /sec  max:0.00 /sec  mean:0.00 /sec  stddev:0.00 /sec
+      num instances: 12
+       - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+       - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+       - AverageThreadTokens: 1.00
+       - BytesAssigned: 0
+       - CompletionTime: 734.287ms
+       - ExchangeScanRatio: 0.00
+       - ExecutionRate: 0.00 /sec
+       - InactiveTotalTime: 0.000ns
+       - PeakMemoryUsage: 2.20 MB (2303104)
+       - PeakReservation: 2.06 MB (2162688)
+       - PeakUsedReservation: 0
+       - PerHostPeakMemUsage: 18.34 MB (19229013)
+       - RowsProduced: 152 (152)
+       - TotalNetworkReceiveTime: 670.109ms
+       - TotalNetworkSendTime: 2.103ms
+       - TotalStorageWaitTime: 0.000ns
+       - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+       - TotalThreadsMajorPageFaults: 0 (0)
+       - TotalThreadsMinorPageFaults: 105 (105)
+       - TotalThreadsTotalWallClockTime: 673.494ms
+         - TotalThreadsSysTime: 0.000ns
+         - TotalThreadsUserTime: 1.643ms
+       - TotalThreadsVoluntaryContextSwitches: 27 (27)
+       - TotalTime: 673.765ms
+      Fragment Instance Lifecycle Timings [12 instances]:
+         - ExecTime: 2.718ms
+           - ExecTreeExecTime: 382.435us
+         - OpenTime: 670.783ms
+           - ExecTreeOpenTime: 670.777ms
+         - PrepareTime: 228.960us
+           - ExecTreePrepareTime: 156.561us
+      KrpcDataStreamSender (dst_id=4) [12 instances]:(Total: 2.290ms, non-child: 186.531us, % non-child: 8.15%)
+         - NetworkThroughput: (Avg: 1.77 MB/sec ; Min: 67.58 KB/sec ; Max: 5.02 MB/sec ; Number of samples: 192)
+         - RpcNetworkTime: (Avg: 92.623us ; Min: 29.061us ; Max: 398.561us ; Sum: 18.895ms ; Number of samples: 204)
+         - RpcRecvrTime: (Avg: 39.381us ; Min: 9.808us ; Max: 432.670us ; Sum: 8.033ms ; Number of samples: 204)
+         - EosSent: 1 (1)
+         - InactiveTotalTime: 2.103ms
+         - PeakMemoryUsage: 842.00 B (842)
+         - RowsSent: 152 (152)
+         - RpcFailure: 0 (0)
+         - RpcRetry: 0 (0)
+         - RpcSuccess: 17 (17)
+         - SerializeBatchTime: 41.267us
+         - TotalBytesSent: 2.19 KB (2239)
+         - TotalTime: 2.290ms
+         - TransmitDataTime: 96.108us
+         - UncompressedRowBatchSize: 3.12 KB (3192)
+      AGGREGATION_NODE (id=3) [12 instances]:(Total: 671.310ms, non-child: 1.160ms, % non-child: 0.17%)
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.08 MB (2184320)
+         - RowsReturned: 152 (152)
+         - RowsReturnedRate: 225.00 /sec
+         - TotalTime: 671.310ms
+        GroupingAggregator 0 [12 instances]:
+           - BuildTime: 117.540us
+           - GetResultsTime: 183.032us
+           - HTResizeTime: 1.443us
+           - LargestPartitionPercent: 10 (10)
+           - MaxPartitionLevel: 0 (0)
+           - NumRepartitions: 0 (0)
+           - PartitionsCreated: 16 (16)
+           - PeakMemoryUsage: 2.08 MB (2180224)
+           - PeakReservation: 2.06 MB (2162688)
+           - PeakUsedReservation: 0
+           - RowsRepartitioned: 0 (0)
+           - RowsReturned: 152 (152)
+           - SpilledPartitions: 0 (0)
+          Buffer pool [12 instances]:
+             - AllocTime: 39.471us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 1.19 MB (1245184)
+             - CumulativeAllocations: 19 (19)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 1.19 MB (1245184)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 34.202us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Hash Table [12 instances]:
+             - HashBuckets: 16.38K (16384)
+             - HashCollisions: 0 (0)
+             - Probes: 152 (152)
+             - Resizes: 0 (0)
+             - Travel: 0 (0)
+      EXCHANGE_NODE (id=2) [12 instances]:(Total: 670.150ms, non-child: 71.218us, % non-child: 0.01%)
+         - ConvertRowBatchTime: 13.341us
+         - InactiveTotalTime: 670.079ms
+         - PeakMemoryUsage: 108.00 KB (110592)
+         - RowsReturned: 152 (152)
+         - RowsReturnedRate: 226.00 /sec
+         - TotalTime: 670.150ms
+        Buffer pool [12 instances]:
+           - AllocTime: 49.800us
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 192.00 KB (196608)
+           - CumulativeAllocations: 24 (24)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 108.00 KB (110592)
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 108.00 KB (110592)
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - SystemAllocTime: 38.896us
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+        Dequeue [12 instances]:
+           - FirstBatchWaitTime: 620.962ms
+           - TotalBytesDequeued: 3.12 KB (3192)
+           - TotalGetBatchTime: 670.106ms
+             - DataWaitTime: 670.079ms
+        Enqueue [12 instances]:
+           - DispatchTime: (Avg: 131.774us ; Min: 7.374us ; Max: 789.831us ; Sum: 18.975ms ; Number of samples: 144)
+           - DeserializeRowBatchTime: 98.811us
+           - TotalBatchesEnqueued: 12 (12)
+           - TotalBatchesReceived: 12 (12)
+           - TotalBytesReceived: 2.15 KB (2200)
+           - TotalEarlySenders: 0 (0)
+           - TotalEosReceived: 12 (12)
+           - TotalHasDeferredRPCsTime: 0.000ns
+           - TotalHasPendingDeferredRPCsTime: 0.000ns
+           - TotalRPCsDeferred: 0 (0)
+    Fragment F01:
+      Instance 7040d1f43aed2f6d:25a35ee300000015 (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Fragment Instance Lifecycle Event Timeline: 678.318ms
+           - Prepare Finished: 523.510us (523.510us)
+           - Open Finished: 675.664ms (675.141ms)
+           - First Batch Produced: 675.676ms (11.939us)
+           - First Batch Sent: 675.688ms (12.437us)
+           - ExecInternal Finished: 678.318ms (2.629ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.17 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.283ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 135 (135)
+         - TotalNetworkReceiveTime: 674.420ms
+         - TotalNetworkSendTime: 2.043ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 103 (103)
+         - TotalThreadsTotalWallClockTime: 677.777ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.597ms
+         - TotalThreadsVoluntaryContextSwitches: 28 (28)
+         - TotalTime: 677.999ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.646ms
+             - ExecTreeExecTime: 367.063us
+           - OpenTime: 675.136ms
+             - ExecTreeOpenTime: 675.131ms
+           - PrepareTime: 188.785us
+             - ExecTreePrepareTime: 118.019us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.61 MB/sec ; Min: 399.74 KB/sec ; Max: 2.94 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 83.018us ; Min: 35.740us ; Max: 263.846us ; Sum: 1.411ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 51.056us ; Min: 13.830us ; Max: 332.131us ; Sum: 867.961us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.043ms
+           - PeakMemoryUsage: 790.00 B (790)
+           - RowsSent: 135 (135)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 48.645us
+           - TotalBytesSent: 1.80 KB (1843)
+           - TotalTime: 2.241ms
+           - TransmitDataTime: 98.455us
+           - UncompressedRowBatchSize: 2.77 KB (2835)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 678.096ms
+             - Open Started: 525.498us (525.498us)
+             - Open Finished: 675.656ms (675.131ms)
+             - First Batch Requested: 675.665ms (8.916us)
+             - First Batch Returned: 675.676ms (10.868us)
+             - Last Batch Returned: 678.060ms (2.383ms)
+             - Closed: 678.096ms (36.491us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 135 (135)
+           - RowsReturnedRate: 199.00 /sec
+           - TotalTime: 675.611ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 134.717us
+             - GetResultsTime: 183.565us
+             - HTResizeTime: 1.225us
+             - LargestPartitionPercent: 10 (10)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 135 (135)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 49.675us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 43.486us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 135 (135)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 675.638ms
+             - Open Started: 525.741us (525.741us)
+             - Open Finished: 625.658ms (625.132ms)
+             - First Batch Requested: 626.033ms (374.925us)
+             - First Batch Returned: 675.360ms (49.326ms)
+             - Last Batch Returned: 675.360ms (253.000ns)
+             - Closed: 675.638ms (277.996us)
+           - ConvertRowBatchTime: 12.483us
+           - InactiveTotalTime: 674.396ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 135 (135)
+           - RowsReturnedRate: 200.00 /sec
+           - TotalTime: 674.466ms
+          Buffer pool:
+             - AllocTime: 44.026us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 32.088us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 625.128ms
+             - TotalBytesDequeued: 2.77 KB (2835)
+             - TotalGetBatchTime: 674.416ms
+               - DataWaitTime: 674.396ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 74.630us ; Min: 16.732us ; Max: 178.005us ; Sum: 895.565us ; Number of samples: 12)
+             - DeserializeRowBatchTime: 98.951us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 1.95 KB (1998)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000017 (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Fragment Instance Lifecycle Event Timeline: 678.361ms
+           - Prepare Finished: 688.313us (688.313us)
+           - Open Finished: 675.531ms (674.842ms)
+           - First Batch Produced: 675.548ms (17.557us)
+           - First Batch Sent: 675.571ms (22.871us)
+           - ExecInternal Finished: 678.361ms (2.790ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.077ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 149 (149)
+         - TotalNetworkReceiveTime: 674.282ms
+         - TotalNetworkSendTime: 2.100ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 1 (1)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 71 (71)
+         - TotalThreadsTotalWallClockTime: 677.651ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.762ms
+         - TotalThreadsVoluntaryContextSwitches: 26 (26)
+         - TotalTime: 677.943ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.825ms
+             - ExecTreeExecTime: 458.614us
+           - OpenTime: 674.834ms
+             - ExecTreeOpenTime: 674.828ms
+           - PrepareTime: 226.376us
+             - ExecTreePrepareTime: 139.333us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.71 MB/sec ; Min: 371.91 KB/sec ; Max: 3.97 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 89.732us ; Min: 32.941us ; Max: 330.855us ; Sum: 1.525ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 28.653us ; Min: 12.896us ; Max: 96.638us ; Sum: 487.112us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.100ms
+           - PeakMemoryUsage: 1.13 KB (1154)
+           - RowsSent: 149 (149)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 57.845us
+           - TotalBytesSent: 1.97 KB (2019)
+           - TotalTime: 2.325ms
+           - TransmitDataTime: 112.783us
+           - UncompressedRowBatchSize: 3.06 KB (3129)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 678.272ms
+             - Open Started: 690.575us (690.575us)
+             - Open Finished: 675.517ms (674.827ms)
+             - First Batch Requested: 675.532ms (14.786us)
+             - First Batch Returned: 675.548ms (15.860us)
+             - Last Batch Returned: 678.232ms (2.684ms)
+             - Closed: 678.272ms (39.374us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 675.421ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 78.191us
+             - GetResultsTime: 249.184us
+             - HTResizeTime: 1.244us
+             - LargestPartitionPercent: 12 (12)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 149 (149)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 20.048us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 15.032us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 149 (149)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 675.499ms
+             - Open Started: 690.924us (690.924us)
+             - Open Finished: 626.166ms (625.475ms)
+             - First Batch Requested: 626.530ms (363.521us)
+             - First Batch Returned: 675.377ms (48.847ms)
+             - Last Batch Returned: 675.377ms (175.000ns)
+             - Closed: 675.499ms (122.133us)
+           - ConvertRowBatchTime: 13.692us
+           - InactiveTotalTime: 674.241ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 674.324ms
+          Buffer pool:
+             - AllocTime: 45.478us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 34.376us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 625.473ms
+             - TotalBytesDequeued: 3.06 KB (3129)
+             - TotalGetBatchTime: 674.280ms
+               - DataWaitTime: 674.241ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 74.581us ; Min: 12.650us ; Max: 217.552us ; Sum: 894.983us ; Number of samples: 12)
+             - DeserializeRowBatchTime: 93.397us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.09 KB (2141)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000018 (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Fragment Instance Lifecycle Event Timeline: 678.188ms
+           - Prepare Finished: 602.419us (602.419us)
+           - Open Finished: 675.747ms (675.145ms)
+           - First Batch Produced: 675.770ms (23.290us)
+           - First Batch Sent: 675.789ms (18.465us)
+           - ExecInternal Finished: 678.188ms (2.399ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.722ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 149 (149)
+         - TotalNetworkReceiveTime: 674.549ms
+         - TotalNetworkSendTime: 1.779ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 1 (1)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 141 (141)
+         - TotalThreadsTotalWallClockTime: 677.564ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.587ms
+         - TotalThreadsVoluntaryContextSwitches: 28 (28)
+         - TotalTime: 677.744ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.435ms
+             - ExecTreeExecTime: 408.743us
+           - OpenTime: 675.137ms
+             - ExecTreeOpenTime: 675.131ms
+           - PrepareTime: 144.625us
+             - ExecTreePrepareTime: 93.000us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.67 MB/sec ; Min: 401.02 KB/sec ; Max: 3.73 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 91.674us ; Min: 40.845us ; Max: 323.881us ; Sum: 1.558ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 30.919us ; Min: 14.429us ; Max: 87.444us ; Sum: 525.637us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 1.779ms
+           - PeakMemoryUsage: 1.09 KB (1114)
+           - RowsSent: 149 (149)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 50.243us
+           - TotalBytesSent: 1.99 KB (2035)
+           - TotalTime: 1.976ms
+           - TransmitDataTime: 98.901us
+           - UncompressedRowBatchSize: 3.06 KB (3129)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 677.890ms
+             - Open Started: 604.223us (604.223us)
+             - Open Finished: 675.734ms (675.130ms)
+             - First Batch Requested: 675.749ms (14.740us)
+             - First Batch Returned: 675.770ms (21.012us)
+             - Last Batch Returned: 677.845ms (2.074ms)
+             - Closed: 677.890ms (45.403us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 675.628ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 126.322us
+             - GetResultsTime: 232.587us
+             - HTResizeTime: 1.341us
+             - LargestPartitionPercent: 10 (10)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 149 (149)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 51.069us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 47.568us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 149 (149)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 675.709ms
+             - Open Started: 604.438us (604.438us)
+             - Open Finished: 626.052ms (625.447ms)
+             - First Batch Requested: 626.413ms (360.744us)
+             - First Batch Returned: 675.546ms (49.133ms)
+             - Last Batch Returned: 675.546ms (177.000ns)
+             - Closed: 675.709ms (162.640us)
+           - ConvertRowBatchTime: 10.448us
+           - InactiveTotalTime: 674.529ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 674.583ms
+          Buffer pool:
+             - AllocTime: 67.522us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 57.156us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 625.446ms
+             - TotalBytesDequeued: 3.06 KB (3129)
+             - TotalGetBatchTime: 674.547ms
+               - DataWaitTime: 674.529ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 61.876us ; Min: 15.624us ; Max: 240.476us ; Sum: 742.516us ; Number of samples: 12)
+             - DeserializeRowBatchTime: 109.635us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.09 KB (2140)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000016 (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Fragment Instance Lifecycle Event Timeline: 677.981ms
+           - Prepare Finished: 518.774us (518.774us)
+           - Open Finished: 675.579ms (675.060ms)
+           - First Batch Produced: 675.593ms (14.138us)
+           - First Batch Sent: 675.609ms (15.982us)
+           - ExecInternal Finished: 677.981ms (2.372ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.194ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 148 (148)
+         - TotalNetworkReceiveTime: 674.333ms
+         - TotalNetworkSendTime: 1.859ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 122 (122)
+         - TotalThreadsTotalWallClockTime: 677.442ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.484ms
+         - TotalThreadsVoluntaryContextSwitches: 30 (30)
+         - TotalTime: 677.638ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.393ms
+             - ExecTreeExecTime: 334.091us
+           - OpenTime: 675.055ms
+             - ExecTreeOpenTime: 675.051ms
+           - PrepareTime: 166.912us
+             - ExecTreePrepareTime: 105.545us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.97 MB/sec ; Min: 67.58 KB/sec ; Max: 4.36 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 84.991us ; Min: 29.061us ; Max: 245.675us ; Sum: 1.444ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 32.246us ; Min: 13.927us ; Max: 70.351us ; Sum: 548.193us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 1.859ms
+           - PeakMemoryUsage: 803.00 B (803)
+           - RowsSent: 148 (148)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 45.446us
+           - TotalBytesSent: 1.96 KB (2004)
+           - TotalTime: 2.029ms
+           - TransmitDataTime: 80.877us
+           - UncompressedRowBatchSize: 3.04 KB (3108)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 677.802ms
+             - Open Started: 520.304us (520.304us)
+             - Open Finished: 675.570ms (675.050ms)
+             - First Batch Requested: 675.580ms (9.940us)
+             - First Batch Returned: 675.593ms (12.884us)
+             - Last Batch Returned: 677.775ms (2.181ms)
+             - Closed: 677.802ms (27.376us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 148 (148)
+           - RowsReturnedRate: 219.00 /sec
+           - TotalTime: 675.486ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 140.473us
+             - GetResultsTime: 165.665us
+             - HTResizeTime: 1.468us
+             - LargestPartitionPercent: 10 (10)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 148 (148)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 62.334us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 56.990us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 148 (148)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 675.549ms
+             - Open Started: 520.501us (520.501us)
+             - Open Finished: 625.930ms (625.409ms)
+             - First Batch Requested: 626.389ms (459.209us)
+             - First Batch Returned: 675.356ms (48.967ms)
+             - Last Batch Returned: 675.357ms (291.000ns)
+             - Closed: 675.549ms (192.674us)
+           - ConvertRowBatchTime: 15.450us
+           - InactiveTotalTime: 674.306ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 148 (148)
+           - RowsReturnedRate: 219.00 /sec
+           - TotalTime: 674.378ms
+          Buffer pool:
+             - AllocTime: 39.735us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 28.100us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 625.405ms
+             - TotalBytesDequeued: 3.04 KB (3108)
+             - TotalGetBatchTime: 674.329ms
+               - DataWaitTime: 674.306ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 62.678us ; Min: 15.868us ; Max: 169.663us ; Sum: 752.136us ; Number of samples: 12)
+             - DeserializeRowBatchTime: 88.337us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.10 KB (2154)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000012 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Fragment Instance Lifecycle Event Timeline: 675.867ms
+           - Prepare Finished: 572.915us (572.915us)
+           - Open Finished: 672.919ms (672.346ms)
+           - First Batch Produced: 672.934ms (14.297us)
+           - First Batch Sent: 672.954ms (20.854us)
+           - ExecInternal Finished: 675.867ms (2.912ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.12 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.099ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.20 MB (2307200)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 158 (158)
+         - TotalNetworkReceiveTime: 671.624ms
+         - TotalNetworkSendTime: 2.275ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 111 (111)
+         - TotalThreadsTotalWallClockTime: 675.268ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.714ms
+         - TotalThreadsVoluntaryContextSwitches: 27 (27)
+         - TotalTime: 675.490ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.935ms
+             - ExecTreeExecTime: 392.017us
+           - OpenTime: 672.339ms
+             - ExecTreeOpenTime: 672.334ms
+           - PrepareTime: 179.299us
+             - ExecTreePrepareTime: 110.174us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.57 MB/sec ; Min: 579.27 KB/sec ; Max: 3.62 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 94.602us ; Min: 36.314us ; Max: 188.814us ; Sum: 1.608ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 29.258us ; Min: 10.556us ; Max: 85.877us ; Sum: 497.400us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.275ms
+           - PeakMemoryUsage: 1008.00 B (1008)
+           - RowsSent: 158 (158)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 49.878us
+           - TotalBytesSent: 2.09 KB (2137)
+           - TotalTime: 2.477ms
+           - TransmitDataTime: 103.972us
+           - UncompressedRowBatchSize: 3.24 KB (3318)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 675.793ms
+             - Open Started: 574.857us (574.857us)
+             - Open Finished: 672.908ms (672.333ms)
+             - First Batch Requested: 672.921ms (12.612us)
+             - First Batch Returned: 672.933ms (12.808us)
+             - Last Batch Returned: 675.730ms (2.796ms)
+             - Closed: 675.793ms (62.966us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 158 (158)
+           - RowsReturnedRate: 234.00 /sec
+           - TotalTime: 672.831ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 117.223us
+             - GetResultsTime: 187.317us
+             - HTResizeTime: 2.417us
+             - LargestPartitionPercent: 9 (9)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 158 (158)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 40.669us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 36.568us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 158 (158)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 672.885ms
+             - Open Started: 575.046us (575.046us)
+             - Open Finished: 622.689ms (622.114ms)
+             - First Batch Requested: 623.183ms (494.271us)
+             - First Batch Returned: 672.732ms (49.548ms)
+             - Last Batch Returned: 672.732ms (218.000ns)
+             - Closed: 672.885ms (153.312us)
+           - ConvertRowBatchTime: 12.637us
+           - InactiveTotalTime: 671.600ms
+           - PeakMemoryUsage: 112.00 KB (114688)
+           - RowsReturned: 158 (158)
+           - RowsReturnedRate: 235.00 /sec
+           - TotalTime: 671.665ms
+          Buffer pool:
+             - AllocTime: 44.485us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 112.00 KB (114688)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 112.00 KB (114688)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 33.172us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 622.110ms
+             - TotalBytesDequeued: 3.24 KB (3318)
+             - TotalGetBatchTime: 671.621ms
+               - DataWaitTime: 671.600ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 148.121us ; Min: 13.170us ; Max: 789.831us ; Sum: 1.777ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 89.868us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.22 KB (2270)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000011 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Fragment Instance Lifecycle Event Timeline: 675.567ms
+           - Prepare Finished: 534.332us (534.332us)
+           - Open Finished: 672.548ms (672.014ms)
+           - First Batch Produced: 672.565ms (16.893us)
+           - First Batch Sent: 672.588ms (23.035us)
+           - ExecInternal Finished: 675.567ms (2.979ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.12 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.285ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.20 MB (2307200)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 164 (164)
+         - TotalNetworkReceiveTime: 671.360ms
+         - TotalNetworkSendTime: 2.406ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 72 (72)
+         - TotalThreadsTotalWallClockTime: 675.013ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.623ms
+         - TotalThreadsVoluntaryContextSwitches: 26 (26)
+         - TotalTime: 675.250ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 3.017ms
+             - ExecTreeExecTime: 366.391us
+           - OpenTime: 672.004ms
+             - ExecTreeOpenTime: 671.998ms
+           - PrepareTime: 193.108us
+             - ExecTreePrepareTime: 113.338us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.64 MB/sec ; Min: 666.95 KB/sec ; Max: 3.88 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 92.550us ; Min: 39.583us ; Max: 180.098us ; Sum: 1.573ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 52.593us ; Min: 13.810us ; Max: 432.670us ; Sum: 894.091us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.406ms
+           - PeakMemoryUsage: 985.00 B (985)
+           - RowsSent: 164 (164)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 54.389us
+           - TotalBytesSent: 2.17 KB (2218)
+           - TotalTime: 2.616ms
+           - TransmitDataTime: 98.773us
+           - UncompressedRowBatchSize: 3.36 KB (3444)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 675.416ms
+             - Open Started: 536.640us (536.640us)
+             - Open Finished: 672.533ms (671.997ms)
+             - First Batch Requested: 672.549ms (16.035us)
+             - First Batch Returned: 672.565ms (15.266us)
+             - Last Batch Returned: 675.380ms (2.815ms)
+             - Closed: 675.416ms (35.843us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 164 (164)
+           - RowsReturnedRate: 243.00 /sec
+           - TotalTime: 672.472ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 98.769us
+             - GetResultsTime: 175.072us
+             - HTResizeTime: 2.875us
+             - LargestPartitionPercent: 11 (11)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 164 (164)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 17.049us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 11.925us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 164 (164)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 672.509ms
+             - Open Started: 536.985us (536.985us)
+             - Open Finished: 622.691ms (622.154ms)
+             - First Batch Requested: 623.110ms (418.411us)
+             - First Batch Returned: 672.356ms (49.246ms)
+             - Last Batch Returned: 672.356ms (253.000ns)
+             - Closed: 672.509ms (152.923us)
+           - ConvertRowBatchTime: 13.650us
+           - InactiveTotalTime: 671.319ms
+           - PeakMemoryUsage: 112.00 KB (114688)
+           - RowsReturned: 164 (164)
+           - RowsReturnedRate: 244.00 /sec
+           - TotalTime: 671.403ms
+          Buffer pool:
+             - AllocTime: 62.726us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 112.00 KB (114688)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 112.00 KB (114688)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 49.877us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 622.151ms
+             - TotalBytesDequeued: 3.36 KB (3444)
+             - TotalGetBatchTime: 671.357ms
+               - DataWaitTime: 671.319ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 135.556us ; Min: 25.865us ; Max: 487.286us ; Sum: 1.626ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 131.799us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.33 KB (2381)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000014 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Fragment Instance Lifecycle Event Timeline: 675.686ms
+           - Prepare Finished: 672.877us (672.877us)
+           - Open Finished: 672.579ms (671.906ms)
+           - First Batch Produced: 672.598ms (19.158us)
+           - First Batch Sent: 672.613ms (15.259us)
+           - ExecInternal Finished: 675.686ms (3.072ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.14 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 709.599ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.20 MB (2307200)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 148 (148)
+         - TotalNetworkReceiveTime: 671.241ms
+         - TotalNetworkSendTime: 2.425ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 1 (1)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 107 (107)
+         - TotalThreadsTotalWallClockTime: 674.995ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.659ms
+         - TotalThreadsVoluntaryContextSwitches: 23 (23)
+         - TotalTime: 675.207ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 3.102ms
+             - ExecTreeExecTime: 386.257us
+           - OpenTime: 671.899ms
+             - ExecTreeOpenTime: 671.893ms
+           - PrepareTime: 154.257us
+             - ExecTreePrepareTime: 105.893us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.41 MB/sec ; Min: 169.06 KB/sec ; Max: 2.92 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 114.521us ; Min: 53.365us ; Max: 398.561us ; Sum: 1.946ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 46.127us ; Min: 17.412us ; Max: 321.557us ; Sum: 784.164us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.425ms
+           - PeakMemoryUsage: 800.00 B (800)
+           - RowsSent: 148 (148)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 49.202us
+           - TotalBytesSent: 1.95 KB (1998)
+           - TotalTime: 2.613ms
+           - TransmitDataTime: 96.024us
+           - UncompressedRowBatchSize: 3.04 KB (3108)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 675.559ms
+             - Open Started: 675.278us (675.278us)
+             - Open Finished: 672.568ms (671.892ms)
+             - First Batch Requested: 672.580ms (12.019us)
+             - First Batch Returned: 672.597ms (17.811us)
+             - Last Batch Returned: 675.466ms (2.868ms)
+             - Closed: 675.559ms (93.189us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 148 (148)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 672.380ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 113.126us
+             - GetResultsTime: 154.793us
+             - HTResizeTime: 836.000ns
+             - LargestPartitionPercent: 10 (10)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 148 (148)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 30.785us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 25.564us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 148 (148)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 672.544ms
+             - Open Started: 675.504us (675.504us)
+             - Open Finished: 622.873ms (622.197ms)
+             - First Batch Requested: 623.310ms (436.688us)
+             - First Batch Returned: 672.389ms (49.079ms)
+             - Last Batch Returned: 672.389ms (233.000ns)
+             - Closed: 672.544ms (154.946us)
+           - ConvertRowBatchTime: 13.527us
+           - InactiveTotalTime: 671.219ms
+           - PeakMemoryUsage: 112.00 KB (114688)
+           - RowsReturned: 148 (148)
+           - RowsReturnedRate: 220.00 /sec
+           - TotalTime: 671.279ms
+          Buffer pool:
+             - AllocTime: 55.403us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 112.00 KB (114688)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 112.00 KB (114688)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 42.637us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 622.195ms
+             - TotalBytesDequeued: 3.04 KB (3108)
+             - TotalGetBatchTime: 671.238ms
+               - DataWaitTime: 671.219ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 131.304us ; Min: 16.636us ; Max: 514.059us ; Sum: 1.575ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 107.465us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.09 KB (2140)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000013 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Fragment Instance Lifecycle Event Timeline: 675.474ms
+           - Prepare Finished: 611.498us (611.498us)
+           - Open Finished: 672.551ms (671.939ms)
+           - First Batch Produced: 672.567ms (16.623us)
+           - First Batch Sent: 672.593ms (25.795us)
+           - ExecInternal Finished: 675.474ms (2.880ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.14 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 710.012ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.22 MB (2323584)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 151 (151)
+         - TotalNetworkReceiveTime: 671.214ms
+         - TotalNetworkSendTime: 2.300ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 112 (112)
+         - TotalThreadsTotalWallClockTime: 674.842ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.727ms
+         - TotalThreadsVoluntaryContextSwitches: 23 (23)
+         - TotalTime: 675.047ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.919ms
+             - ExecTreeExecTime: 383.333us
+           - OpenTime: 671.931ms
+             - ExecTreeOpenTime: 671.925ms
+           - PrepareTime: 167.672us
+             - ExecTreePrepareTime: 101.695us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.39 MB/sec ; Min: 395.52 KB/sec ; Max: 2.75 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 101.466us ; Min: 52.005us ; Max: 215.384us ; Sum: 1.724ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 45.712us ; Min: 10.064us ; Max: 270.685us ; Sum: 777.110us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.300ms
+           - PeakMemoryUsage: 933.00 B (933)
+           - RowsSent: 151 (151)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 61.592us
+           - TotalBytesSent: 1.99 KB (2041)
+           - TotalTime: 2.502ms
+           - TransmitDataTime: 92.543us
+           - UncompressedRowBatchSize: 3.10 KB (3171)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 675.112ms
+             - Open Started: 613.163us (613.163us)
+             - Open Finished: 672.537ms (671.924ms)
+             - First Batch Requested: 672.552ms (14.644us)
+             - First Batch Returned: 672.567ms (15.165us)
+             - Last Batch Returned: 675.085ms (2.517ms)
+             - Closed: 675.112ms (27.823us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 224.00 /sec
+           - TotalTime: 672.403ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 107.777us
+             - GetResultsTime: 179.897us
+             - HTResizeTime: 2.518us
+             - LargestPartitionPercent: 9 (9)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 151 (151)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 22.243us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 16.519us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 151 (151)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 672.516ms
+             - Open Started: 618.158us (618.158us)
+             - Open Finished: 622.741ms (622.123ms)
+             - First Batch Requested: 623.240ms (499.480us)
+             - First Batch Returned: 672.369ms (49.128ms)
+             - Last Batch Returned: 672.369ms (205.000ns)
+             - Closed: 672.516ms (147.566us)
+           - ConvertRowBatchTime: 12.558us
+           - InactiveTotalTime: 671.190ms
+           - PeakMemoryUsage: 128.00 KB (131072)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 224.00 /sec
+           - TotalTime: 671.253ms
+          Buffer pool:
+             - AllocTime: 52.427us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 42.571us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 622.119ms
+             - TotalBytesDequeued: 3.10 KB (3171)
+             - TotalGetBatchTime: 671.211ms
+               - DataWaitTime: 671.190ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 168.197us ; Min: 12.165us ; Max: 750.323us ; Sum: 2.018ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 94.962us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.13 KB (2181)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee30000000e (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Fragment Instance Lifecycle Event Timeline: 671.526ms
+           - Prepare Finished: 1.108ms (1.108ms)
+           - Open Finished: 668.951ms (667.843ms)
+           - First Batch Produced: 668.965ms (13.943us)
+           - First Batch Sent: 668.975ms (9.455us)
+           - ExecInternal Finished: 671.526ms (2.551ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.14 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 782.558ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 160 (160)
+         - TotalNetworkReceiveTime: 667.135ms
+         - TotalNetworkSendTime: 1.964ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 1 (1)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 106 (106)
+         - TotalThreadsTotalWallClockTime: 670.404ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.595ms
+         - TotalThreadsVoluntaryContextSwitches: 27 (27)
+         - TotalTime: 670.606ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.573ms
+             - ExecTreeExecTime: 375.333us
+           - OpenTime: 667.837ms
+             - ExecTreeOpenTime: 667.828ms
+           - PrepareTime: 168.467us
+             - ExecTreePrepareTime: 105.564us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 2.02 MB/sec ; Min: 835.89 KB/sec ; Max: 3.75 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 91.634us ; Min: 35.311us ; Max: 230.402us ; Sum: 1.557ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 42.557us ; Min: 11.557us ; Max: 137.020us ; Sum: 723.476us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 1.964ms
+           - PeakMemoryUsage: 718.00 B (718)
+           - RowsSent: 160 (160)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 21.268us
+           - TotalBytesSent: 2.66 KB (2720)
+           - TotalTime: 2.127ms
+           - TransmitDataTime: 96.981us
+           - UncompressedRowBatchSize: 3.28 KB (3360)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 671.459ms
+             - Open Started: 1.113ms (1.113ms)
+             - Open Finished: 668.941ms (667.828ms)
+             - First Batch Requested: 668.953ms (11.629us)
+             - First Batch Returned: 668.965ms (12.520us)
+             - Last Batch Returned: 671.403ms (2.437ms)
+             - Closed: 671.459ms (56.496us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 160 (160)
+           - RowsReturnedRate: 239.00 /sec
+           - TotalTime: 668.303ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 128.226us
+             - GetResultsTime: 137.277us
+             - HTResizeTime: 869.000ns
+             - LargestPartitionPercent: 11 (11)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 160 (160)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 57.123us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 51.893us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 160 (160)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 668.915ms
+             - Open Started: 1.113ms (1.113ms)
+             - Open Finished: 619.137ms (618.024ms)
+             - First Batch Requested: 619.597ms (460.090us)
+             - First Batch Returned: 668.746ms (49.149ms)
+             - Last Batch Returned: 668.746ms (141.000ns)
+             - Closed: 668.915ms (168.690us)
+           - ConvertRowBatchTime: 13.329us
+           - InactiveTotalTime: 667.110ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 160 (160)
+           - RowsReturnedRate: 239.00 /sec
+           - TotalTime: 667.175ms
+          Buffer pool:
+             - AllocTime: 38.915us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 28.759us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 618.021ms
+             - TotalBytesDequeued: 3.28 KB (3360)
+             - TotalGetBatchTime: 667.131ms
+               - DataWaitTime: 667.110ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 262.541us ; Min: 10.821us ; Max: 687.122us ; Sum: 3.150ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 83.364us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.32 KB (2375)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee30000000f (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Fragment Instance Lifecycle Event Timeline: 671.249ms
+           - Prepare Finished: 1.755ms (1.755ms)
+           - Open Finished: 668.684ms (666.929ms)
+           - First Batch Produced: 668.700ms (15.680us)
+           - First Batch Sent: 668.709ms (8.676us)
+           - ExecInternal Finished: 671.249ms (2.540ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.13 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 782.394ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 158 (158)
+         - TotalNetworkReceiveTime: 666.212ms
+         - TotalNetworkSendTime: 1.989ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 110 (110)
+         - TotalThreadsTotalWallClockTime: 669.477ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.515ms
+         - TotalThreadsVoluntaryContextSwitches: 29 (29)
+         - TotalTime: 670.275ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.561ms
+             - ExecTreeExecTime: 370.151us
+           - OpenTime: 666.922ms
+             - ExecTreeOpenTime: 666.917ms
+           - PrepareTime: 758.208us
+             - ExecTreePrepareTime: 661.929us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 2.24 MB/sec ; Min: 555.40 KB/sec ; Max: 5.02 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 93.159us ; Min: 38.736us ; Max: 222.496us ; Sum: 1.583ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 42.423us ; Min: 12.166us ; Max: 109.522us ; Sum: 721.197us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 1.989ms
+           - PeakMemoryUsage: 601.00 B (601)
+           - RowsSent: 158 (158)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 17.775us
+           - TotalBytesSent: 2.62 KB (2686)
+           - TotalTime: 2.159ms
+           - TransmitDataTime: 103.909us
+           - UncompressedRowBatchSize: 3.24 KB (3318)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 670.882ms
+             - Open Started: 1.757ms (1.757ms)
+             - Open Finished: 668.674ms (666.916ms)
+             - First Batch Requested: 668.685ms (11.471us)
+             - First Batch Returned: 668.700ms (14.147us)
+             - Last Batch Returned: 670.854ms (2.153ms)
+             - Closed: 670.882ms (27.970us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 158 (158)
+           - RowsReturnedRate: 236.00 /sec
+           - TotalTime: 667.944ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 141.605us
+             - GetResultsTime: 167.875us
+             - HTResizeTime: 716.000ns
+             - LargestPartitionPercent: 9 (9)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 158 (158)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 58.384us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 52.438us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 158 (158)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 668.654ms
+             - Open Started: 1.758ms (1.758ms)
+             - Open Finished: 618.745ms (616.986ms)
+             - First Batch Requested: 619.214ms (468.952us)
+             - First Batch Returned: 668.478ms (49.264ms)
+             - Last Batch Returned: 668.478ms (225.000ns)
+             - Closed: 668.654ms (175.540us)
+           - ConvertRowBatchTime: 13.985us
+           - InactiveTotalTime: 666.169ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 158 (158)
+           - RowsReturnedRate: 237.00 /sec
+           - TotalTime: 666.252ms
+          Buffer pool:
+             - AllocTime: 41.538us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 31.780us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 616.983ms
+             - TotalBytesDequeued: 3.24 KB (3318)
+             - TotalGetBatchTime: 666.209ms
+               - DataWaitTime: 666.169ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 147.244us ; Min: 8.541us ; Max: 732.305us ; Sum: 1.766ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 88.379us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.17 KB (2225)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee30000000d (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Fragment Instance Lifecycle Event Timeline: 670.956ms
+           - Prepare Finished: 1.106ms (1.106ms)
+           - Open Finished: 668.419ms (667.313ms)
+           - First Batch Produced: 668.435ms (15.913us)
+           - First Batch Sent: 668.450ms (14.804us)
+           - ExecInternal Finished: 670.956ms (2.506ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.13 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 782.740ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 154 (154)
+         - TotalNetworkReceiveTime: 666.628ms
+         - TotalNetworkSendTime: 1.960ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 112 (112)
+         - TotalThreadsTotalWallClockTime: 669.828ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.685ms
+         - TotalThreadsVoluntaryContextSwitches: 30 (30)
+         - TotalTime: 670.072ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.531ms
+             - ExecTreeExecTime: 397.461us
+           - OpenTime: 667.305ms
+             - ExecTreeOpenTime: 667.298ms
+           - PrepareTime: 204.494us
+             - ExecTreePrepareTime: 122.239us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 2.09 MB/sec ; Min: 687.46 KB/sec ; Max: 3.95 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 79.832us ; Min: 52.430us ; Max: 120.746us ; Sum: 1.357ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 35.163us ; Min: 9.808us ; Max: 195.239us ; Sum: 597.773us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 1.960ms
+           - PeakMemoryUsage: 679.00 B (679)
+           - RowsSent: 154 (154)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 18.833us
+           - TotalBytesSent: 2.56 KB (2618)
+           - TotalTime: 2.108ms
+           - TransmitDataTime: 77.629us
+           - UncompressedRowBatchSize: 3.16 KB (3234)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 670.705ms
+             - Open Started: 1.109ms (1.109ms)
+             - Open Finished: 668.406ms (667.297ms)
+             - First Batch Requested: 668.420ms (13.823us)
+             - First Batch Returned: 668.434ms (14.402us)
+             - Last Batch Returned: 670.679ms (2.244ms)
+             - Closed: 670.705ms (25.580us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 154 (154)
+           - RowsReturnedRate: 230.00 /sec
+           - TotalTime: 667.813ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 111.484us
+             - GetResultsTime: 207.590us
+             - HTResizeTime: 984.000ns
+             - LargestPartitionPercent: 9 (9)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 154 (154)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 31.013us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 26.072us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 154 (154)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 668.385ms
+             - Open Started: 1.110ms (1.110ms)
+             - Open Finished: 618.487ms (617.377ms)
+             - First Batch Requested: 618.936ms (448.606us)
+             - First Batch Returned: 668.225ms (49.289ms)
+             - Last Batch Returned: 668.226ms (207.000ns)
+             - Closed: 668.385ms (159.544us)
+           - ConvertRowBatchTime: 12.959us
+           - InactiveTotalTime: 666.590ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 154 (154)
+           - RowsReturnedRate: 230.00 /sec
+           - TotalTime: 666.668ms
+          Buffer pool:
+             - AllocTime: 57.802us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 47.894us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 617.363ms
+             - TotalBytesDequeued: 3.16 KB (3234)
+             - TotalGetBatchTime: 666.624ms
+               - DataWaitTime: 666.590ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 174.745us ; Min: 9.334us ; Max: 675.576us ; Sum: 2.096ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 105.360us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.18 KB (2229)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+      Instance 7040d1f43aed2f6d:25a35ee300000010 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Fragment Instance Lifecycle Event Timeline: 671.313ms
+           - Prepare Finished: 9.620ms (9.620ms)
+           - Open Finished: 668.617ms (658.997ms)
+           - First Batch Produced: 668.628ms (11.399us)
+           - First Batch Sent: 668.640ms (11.863us)
+           - ExecInternal Finished: 671.313ms (2.673ms)
+         - MemoryUsage (50.000ms): 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 21.12 KB, 2.14 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 0
+         - CompletionTime: 782.479ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 0.00 /sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.19 MB (2299008)
+         - PeakReservation: 2.06 MB (2162688)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 150 (150)
+         - TotalNetworkReceiveTime: 658.306ms
+         - TotalNetworkSendTime: 2.135ms
+         - TotalStorageWaitTime: 0.000ns
+         - TotalThreadsInvoluntaryContextSwitches: 0 (0)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 100 (100)
+         - TotalThreadsTotalWallClockTime: 661.669ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 1.773ms
+         - TotalThreadsVoluntaryContextSwitches: 27 (27)
+         - TotalTime: 661.907ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 2.682ms
+             - ExecTreeExecTime: 349.772us
+           - OpenTime: 658.993ms
+             - ExecTreeOpenTime: 658.986ms
+           - PrepareTime: 195.321us
+             - ExecTreePrepareTime: 102.007us
+        KrpcDataStreamSender (dst_id=4):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.90 MB/sec ; Min: 539.61 KB/sec ; Max: 3.39 MB/sec ; Number of samples: 16)
+           - RpcNetworkTime: (Avg: 94.299us ; Min: 38.235us ; Max: 246.128us ; Sum: 1.603ms ; Number of samples: 17)
+           - RpcRecvrTime: (Avg: 35.870us ; Min: 10.674us ; Max: 107.459us ; Sum: 609.800us ; Number of samples: 17)
+           - EosSent: 1 (1)
+           - InactiveTotalTime: 2.135ms
+           - PeakMemoryUsage: 523.00 B (523)
+           - RowsSent: 150 (150)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 17 (17)
+           - SerializeBatchTime: 20.094us
+           - TotalBytesSent: 2.49 KB (2550)
+           - TotalTime: 2.301ms
+           - TransmitDataTime: 92.452us
+           - UncompressedRowBatchSize: 3.08 KB (3150)
+        AGGREGATION_NODE (id=3):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 670.971ms
+             - Open Started: 9.622ms (9.622ms)
+             - Open Finished: 668.608ms (658.985ms)
+             - First Batch Requested: 668.618ms (10.116us)
+             - First Batch Returned: 668.628ms (10.272us)
+             - Last Batch Returned: 670.941ms (2.313ms)
+             - Closed: 670.971ms (29.866us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.08 MB (2184320)
+           - RowsReturned: 150 (150)
+           - RowsReturnedRate: 227.00 /sec
+           - TotalTime: 659.432ms
+          GroupingAggregator 0:
+            ExecOption: 
+             - BuildTime: 112.574us
+             - GetResultsTime: 155.563us
+             - HTResizeTime: 831.000ns
+             - LargestPartitionPercent: 10 (10)
+             - MaxPartitionLevel: 0 (0)
+             - NumRepartitions: 0 (0)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.08 MB (2180224)
+             - PeakReservation: 2.06 MB (2162688)
+             - PeakUsedReservation: 0
+             - RowsRepartitioned: 0 (0)
+             - RowsReturned: 150 (150)
+             - SpilledPartitions: 0 (0)
+            Buffer pool:
+               - AllocTime: 33.267us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.06 MB (2162688)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 26.374us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 150 (150)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        EXCHANGE_NODE (id=2):
+          Node Lifecycle Event Timeline: 668.586ms
+             - Open Started: 9.623ms (9.623ms)
+             - Open Finished: 618.772ms (609.149ms)
+             - First Batch Requested: 619.228ms (456.039us)
+             - First Batch Returned: 668.431ms (49.202ms)
+             - Last Batch Returned: 668.431ms (153.000ns)
+             - Closed: 668.586ms (155.007us)
+           - ConvertRowBatchTime: 15.385us
+           - InactiveTotalTime: 658.276ms
+           - PeakMemoryUsage: 104.00 KB (106496)
+           - RowsReturned: 150 (150)
+           - RowsReturnedRate: 227.00 /sec
+           - TotalTime: 658.353ms
+          Buffer pool:
+             - AllocTime: 47.547us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 192.00 KB (196608)
+             - CumulativeAllocations: 24 (24)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 104.00 KB (106496)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 104.00 KB (106496)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 38.352us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Dequeue:
+             - BytesDequeued (500.000ms): 0
+             - FirstBatchWaitTime: 609.146ms
+             - TotalBytesDequeued: 3.08 KB (3150)
+             - TotalGetBatchTime: 658.303ms
+               - DataWaitTime: 658.276ms
+          Enqueue:
+             - BytesReceived (500.000ms): 0
+             - DeferredQueueSize (500.000ms): 0
+             - DispatchTime: (Avg: 139.813us ; Min: 7.374us ; Max: 652.048us ; Sum: 1.677ms ; Number of samples: 12)
+             - DeserializeRowBatchTime: 94.221us
+             - TotalBatchesEnqueued: 12 (12)
+             - TotalBatchesReceived: 12 (12)
+             - TotalBytesReceived: 2.12 KB (2166)
+             - TotalEarlySenders: 0 (0)
+             - TotalEosReceived: 12 (12)
+             - TotalHasDeferredRPCsTime: 0.000ns
+             - TotalHasPendingDeferredRPCsTime: 0.000ns
+             - TotalRPCsDeferred: 0 (0)
+    Averaged Fragment F00 [12 instances]:(Total: 649.813ms, non-child: 174.102us, % non-child: 0.03%)
+      split sizes:  min: 15.99 MB, max: 21.36 MB, avg: 16.62 MB, stddev: 1.43 MB
+      completion times: min:709.746ms  max:783.041ms  mean: 734.490ms  stddev:34.198ms
+      execution rates: min:20.43 MB/sec  max:30.07 MB/sec  mean:22.70 MB/sec  stddev:2.45 MB/sec
+      num instances: 12
+       - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+       - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+       - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+       - AverageThreadTokens: 1.00
+       - BytesAssigned: 16.62 MB (17430974)
+       - CompletionTime: 734.490ms
+       - ExchangeScanRatio: 0.00
+       - ExecutionRate: 22.70 MB/sec
+       - InactiveTotalTime: 0.000ns
+       - PeakMemoryUsage: 2.16 MB (2266240)
+       - PeakReservation: 2.12 MB (2228224)
+       - PeakUsedReservation: 0
+       - PerHostPeakMemUsage: 18.34 MB (19229013)
+       - RowsProduced: 152 (152)
+       - TotalNetworkReceiveTime: 0.000ns
+       - TotalNetworkSendTime: 1.592ms
+       - TotalStorageWaitTime: 606.601ms
+       - TotalThreadsInvoluntaryContextSwitches: 14 (14)
+       - TotalThreadsMajorPageFaults: 0 (0)
+       - TotalThreadsMinorPageFaults: 187 (187)
+       - TotalThreadsTotalWallClockTime: 649.553ms
+         - TotalThreadsSysTime: 3.263ms
+         - TotalThreadsUserTime: 22.635ms
+       - TotalThreadsVoluntaryContextSwitches: 220 (220)
+       - TotalTime: 649.813ms
+      Fragment Instance Lifecycle Timings [12 instances]:
+         - ExecTime: 648.777ms
+           - ExecTreeExecTime: 646.992ms
+         - OpenTime: 783.398us
+           - ExecTreeOpenTime: 778.112us
+         - PrepareTime: 224.259us
+           - ExecTreePrepareTime: 71.035us
+      KrpcDataStreamSender (dst_id=2) [12 instances]:(Total: 1.801ms, non-child: 208.612us, % non-child: 11.58%)
+         - NetworkThroughput: (Avg: 382.18 KB/sec ; Min: 56.03 KB/sec ; Max: 1.50 MB/sec ; Number of samples: 144)
+         - RpcNetworkTime: (Avg: 460.051us ; Min: 49.669us ; Max: 1.887ms ; Sum: 132.494ms ; Number of samples: 288)
+         - RpcRecvrTime: (Avg: 93.784us ; Min: 6.761us ; Max: 794.180us ; Sum: 27.009ms ; Number of samples: 288)
+         - EosSent: 12 (12)
+         - InactiveTotalTime: 1.592ms
+         - PeakMemoryUsage: 3.11 KB (3189)
+         - RowsSent: 152 (152)
+         - RpcFailure: 0 (0)
+         - RpcRetry: 0 (0)
+         - RpcSuccess: 24 (24)
+         - SerializeBatchTime: 20.465us
+         - TotalBytesSent: 2.15 KB (2200)
+         - TotalTime: 1.801ms
+         - TransmitDataTime: 40.631us
+         - UncompressedRowBatchSize: 3.12 KB (3192)
+      AGGREGATION_NODE (id=1) [12 instances]:(Total: 647.838ms, non-child: 2.567ms, % non-child: 0.40%)
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.02 MB (2122880)
+         - RowsReturned: 152 (152)
+         - RowsReturnedRate: 234.00 /sec
+         - TotalTime: 647.838ms
+        GroupingAggregator 0 [12 instances]:
+           - BuildTime: 0.000ns
+           - GetResultsTime: 152.635us
+           - HTResizeTime: 0.000ns
+           - LargestPartitionPercent: 9 (9)
+           - PartitionsCreated: 16 (16)
+           - PeakMemoryUsage: 2.01 MB (2110592)
+           - PeakReservation: 2.00 MB (2097152)
+           - PeakUsedReservation: 0
+           - ReductionFactorEstimate: 0.00
+           - ReductionFactorThresholdToExpand: 0.00
+           - RowsPassedThrough: 0 (0)
+           - RowsReturned: 152 (152)
+           - StreamingTime: 1.263ms
+          Buffer pool [12 instances]:
+             - AllocTime: 131.823us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 1.19 MB (1245184)
+             - CumulativeAllocations: 19 (19)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 1.19 MB (1245184)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 104.106us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+          Hash Table [12 instances]:
+             - HashBuckets: 16.38K (16384)
+             - HashCollisions: 0 (0)
+             - Probes: 152 (152)
+             - Resizes: 0 (0)
+             - Travel: 0 (0)
+      HDFS_SCAN_NODE (id=0) [12 instances]:(Total: 645.271ms, non-child: 645.271ms, % non-child: 100.00%)
+         - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+         - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+         - FooterProcessingTime: (Avg: 4.061ms ; Min: 686.220us ; Max: 128.414ms ; Sum: 7s407ms ; Number of samples: 1824)
+         - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 228.00 MB (239075328) ; Number of samples: 1824)
+         - InitialRangeIdealReservation: (Avg: 113.09 KB (115801) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 201.44 MB (211222528) ; Number of samples: 1824)
+         - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+         - ParquetCompressedPageSize: 0 (Number of samples: 0)
+         - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+         - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+         - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+         - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+         - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+         - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+         - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+         - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageHdfsReadThreadConcurrency: 0.50
+         - BytesRead: 11.90 MB (12482159)
+         - BytesReadDataNodeCache: 0
+         - BytesReadEncrypted: 0
+         - BytesReadErasureCoded: 0
+         - BytesReadLocal: 11.90 MB (12482159)
+         - BytesReadRemoteUnexpected: 0
+         - BytesReadShortCircuit: 11.90 MB (12482159)
+         - CachedFileHandlesHitCount: 0 (0)
+         - CachedFileHandlesMissCount: 152 (152)
+         - CollectionItemsRead: 0 (0)
+         - DataCacheHitBytes: 0
+         - DataCacheHitCount: 0 (0)
+         - DataCacheMissBytes: 0
+         - DataCacheMissCount: 0 (0)
+         - DataCachePartialHitCount: 0 (0)
+         - DecompressionTime: 0.000ns
+         - InactiveTotalTime: 0.000ns
+         - IoReadAsyncBytes: 0
+         - IoReadAsyncRequest: 0 (0)
+         - IoReadSkippedBytes: 0
+         - IoReadSyncBytes: 0
+         - IoReadSyncRequest: 0 (0)
+         - IoReadTotalBytes: 0
+         - IoReadTotalRequest: 0 (0)
+         - MaterializeTupleTime: 21.995us
+         - MaxCompressedTextFileLength: 0
+         - NumBloomFilteredRowGroups: 0 (0)
+         - NumColumns: 0 (0)
+         - NumDictFilteredRowGroups: 0 (0)
+         - NumDisksAccessed: 1 (1)
+         - NumFileMetadataRead: 152 (152)
+         - NumPages: 0 (0)
+         - NumPagesSkippedByLateMaterialization: 0 (0)
+         - NumRowGroups: 0 (0)
+         - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+         - NumRowGroupsWithPageIndex: 0 (0)
+         - NumRuntimeFilteredPages: 0 (0)
+         - NumRuntimeFilteredRowGroups: 0 (0)
+         - NumScannersWithNoReads: 0 (0)
+         - NumStatsFilteredPages: 0 (0)
+         - NumStatsFilteredRowGroups: 0 (0)
+         - NumTopLevelValuesSkipped: 0 (0)
+         - PeakMemoryUsage: 132.00 KB (135168)
+         - PerReadThreadRawHdfsThroughput: 40.30 MB/sec
+         - RemoteScanRanges: 0 (0)
+         - RowsRead: 0 (0)
+         - RowsReturned: 152 (152)
+         - RowsReturnedRate: 235.00 /sec
+         - ScanRangesComplete: 152 (152)
+         - ScannerIoWaitTime: 606.601ms
+         - TotalRawHdfsOpenFileTime: 292.621ms
+         - TotalRawHdfsReadTime: 296.282ms
+         - TotalReadThroughput: 17.11 MB/sec
+         - TotalTime: 645.271ms
+        Buffer pool [12 instances]:
+           - AllocTime: 294.243us
+           - CompressionTime: 0.000ns
+           - CumulativeAllocationBytes: 16.79 MB (17601877)
+           - CumulativeAllocations: 152 (152)
+           - EncryptionTime: 0.000ns
+           - PeakReservation: 128.00 KB (131072)
+           - PeakUnpinnedBytes: 0
+           - PeakUsedReservation: 128.00 KB (131072)
+           - ReadIoBytes: 0
+           - ReadIoOps: 0 (0)
+           - ReadIoWaitTime: 0.000ns
+           - SystemAllocTime: 92.357us
+           - WriteIoBytes: 0
+           - WriteIoOps: 0 (0)
+           - WriteIoWaitTime: 0.000ns
+    Fragment F00:
+      Instance 7040d1f43aed2f6d:25a35ee300000001 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.26 MB
+        Fragment Instance Lifecycle Event Timeline: 668.493ms
+           - Prepare Finished: 401.325us (401.325us)
+           - Open Finished: 1.060ms (658.856us)
+           - First Batch Produced: 666.684ms (665.623ms)
+           - First Batch Sent: 666.685ms (1.594us)
+           - ExecInternal Finished: 668.493ms (1.807ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.26 MB (17050747)
+         - CompletionTime: 783.041ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 20.77 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 145 (145)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.433ms
+         - TotalStorageWaitTime: 630.485ms
+         - TotalThreadsInvoluntaryContextSwitches: 17 (17)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 174 (174)
+         - TotalThreadsTotalWallClockTime: 668.070ms
+           - TotalThreadsSysTime: 9.332ms
+           - TotalThreadsUserTime: 15.697ms
+         - TotalThreadsVoluntaryContextSwitches: 217 (217)
+         - TotalTime: 668.292ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 667.427ms
+             - ExecTreeExecTime: 665.777ms
+           - OpenTime: 652.000us
+             - ExecTreeOpenTime: 647.014us
+           - PrepareTime: 182.818us
+             - ExecTreePrepareTime: 58.828us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 241.41 KB/sec ; Min: 144.07 KB/sec ; Max: 339.41 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 422.187us ; Min: 49.669us ; Max: 772.739us ; Sum: 10.132ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 71.845us ; Min: 7.923us ; Max: 198.717us ; Sum: 1.724ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.433ms
+           - PeakMemoryUsage: 2.92 KB (2985)
+           - RowsSent: 145 (145)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 33.939us
+           - TotalBytesSent: 2.08 KB (2125)
+           - TotalTime: 1.651ms
+           - TransmitDataTime: 52.366us
+           - UncompressedRowBatchSize: 2.97 KB (3045)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 666.913ms
+             - Open Started: 402.978us (402.978us)
+             - Open Finished: 1.049ms (646.169us)
+             - First Batch Requested: 1.062ms (13.373us)
+             - First Batch Returned: 666.682ms (665.620ms)
+             - Last Batch Returned: 666.891ms (208.319us)
+             - Closed: 666.913ms (22.016us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 145 (145)
+           - RowsReturnedRate: 217.00 /sec
+           - TotalTime: 666.479ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 107.588us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 8 (8)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 145 (145)
+             - StreamingTime: 1.206ms
+            Buffer pool:
+               - AllocTime: 130.400us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 100.481us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 145 (145)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):145
+          ExecOption: Codegen enabled: 0 out of 145, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 666.664ms
+             - Open Started: 403.179us (403.179us)
+             - Open Finished: 759.867us (356.688us)
+             - First Batch Requested: 1.065ms (305.204us)
+             - First Batch Returned: 129.608ms (128.543ms)
+             - Last Batch Returned: 666.634ms (537.026ms)
+             - Closed: 666.664ms (29.256us)
+           - BytesReadSeries (50.000ms): 0, 0, 0, 800.00 KB, 1.76 MB, 3.12 MB, 4.39 MB, 5.86 MB, 5.96 MB, 6.80 MB, 7.76 MB, 9.26 MB, 10.18 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.419ms ; Min: 716.276us ; Max: 128.414ms ; Sum: 640.888ms ; Number of samples: 145)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 18.12 MB (19005440) ; Number of samples: 145)
+           - InitialRangeIdealReservation: (Avg: 112.55 KB (115252) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 15.94 MB (16711680) ; Number of samples: 145)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 11.36 MB (11913364)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.36 MB (11913364)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.36 MB (11913364)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 145 (145)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 22.293us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 145 (145)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 36.76 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 145 (145)
+           - RowsReturnedRate: 218.00 /sec
+           - ScanRangesComplete: 145 (145)
+           - ScannerIoWaitTime: 630.485ms
+           - TotalRawHdfsOpenFileTime: 302.550ms
+           - TotalRawHdfsReadTime: 309.073ms
+           - TotalReadThroughput: 15.66 MB/sec
+           - TotalTime: 664.248ms
+          Buffer pool:
+             - AllocTime: 293.303us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 15.94 MB (16711680)
+             - CumulativeAllocations: 145 (145)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 92.851us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000002 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.06 MB
+        Fragment Instance Lifecycle Event Timeline: 668.385ms
+           - Prepare Finished: 440.054us (440.054us)
+           - Open Finished: 1.210ms (770.847us)
+           - First Batch Produced: 666.807ms (665.596ms)
+           - First Batch Sent: 666.809ms (1.839us)
+           - ExecInternal Finished: 668.385ms (1.576ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.06 MB (16835774)
+         - CompletionTime: 782.937ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 20.51 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 155 (155)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.175ms
+         - TotalStorageWaitTime: 630.535ms
+         - TotalThreadsInvoluntaryContextSwitches: 12 (12)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 180 (180)
+         - TotalThreadsTotalWallClockTime: 667.924ms
+           - TotalThreadsSysTime: 2.941ms
+           - TotalThreadsUserTime: 23.512ms
+         - TotalThreadsVoluntaryContextSwitches: 224 (224)
+         - TotalTime: 668.165ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 667.165ms
+             - ExecTreeExecTime: 665.791ms
+           - OpenTime: 765.379us
+             - ExecTreeOpenTime: 761.220us
+           - PrepareTime: 209.454us
+             - ExecTreePrepareTime: 70.820us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 325.33 KB/sec ; Min: 220.51 KB/sec ; Max: 505.10 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 349.161us ; Min: 103.842us ; Max: 618.340us ; Sum: 8.379ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 68.685us ; Min: 6.761us ; Max: 202.005us ; Sum: 1.648ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.175ms
+           - PeakMemoryUsage: 3.09 KB (3160)
+           - RowsSent: 155 (155)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 24.414us
+           - TotalBytesSent: 2.20 KB (2254)
+           - TotalTime: 1.370ms
+           - TransmitDataTime: 41.443us
+           - UncompressedRowBatchSize: 3.18 KB (3255)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 667.096ms
+             - Open Started: 441.650us (441.650us)
+             - Open Finished: 1.202ms (760.578us)
+             - First Batch Requested: 1.212ms (10.154us)
+             - First Batch Returned: 666.806ms (665.593ms)
+             - Last Batch Returned: 667.059ms (253.087us)
+             - Closed: 667.096ms (36.935us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 155 (155)
+           - RowsReturnedRate: 232.00 /sec
+           - TotalTime: 666.619ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 136.750us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 10 (10)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 155 (155)
+             - StreamingTime: 1.252ms
+            Buffer pool:
+               - AllocTime: 138.163us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 108.440us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 155 (155)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):155
+          ExecOption: Codegen enabled: 0 out of 155, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 666.774ms
+             - Open Started: 441.914us (441.914us)
+             - Open Finished: 903.101us (461.187us)
+             - First Batch Requested: 1.214ms (311.077us)
+             - First Batch Returned: 121.805ms (120.591ms)
+             - Last Batch Returned: 666.749ms (544.943ms)
+             - Closed: 666.774ms (24.887us)
+           - BytesReadSeries (50.000ms): 0, 0, 300.00 KB, 1000.00 KB, 1.95 MB, 3.32 MB, 4.59 MB, 6.25 MB, 6.35 MB, 7.26 MB, 8.36 MB, 9.86 MB, 10.91 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.136ms ; Min: 732.153us ; Max: 120.498ms ; Sum: 641.166ms ; Number of samples: 155)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.38 MB (20316160) ; Number of samples: 155)
+           - InitialRangeIdealReservation: (Avg: 113.13 KB (115850) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 17.12 MB (17956864) ; Number of samples: 155)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 12.15 MB (12735450)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 12.15 MB (12735450)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 12.15 MB (12735450)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 155 (155)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 23.341us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 155 (155)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 39.45 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 155 (155)
+           - RowsReturnedRate: 233.00 /sec
+           - ScanRangesComplete: 155 (155)
+           - ScannerIoWaitTime: 630.535ms
+           - TotalRawHdfsOpenFileTime: 302.095ms
+           - TotalRawHdfsReadTime: 307.857ms
+           - TotalReadThroughput: 16.78 MB/sec
+           - TotalTime: 664.306ms
+          Buffer pool:
+             - AllocTime: 317.352us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 17.12 MB (17956864)
+             - CumulativeAllocations: 155 (155)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 126.145us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000003 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.25 MB
+        Fragment Instance Lifecycle Event Timeline: 668.830ms
+           - Prepare Finished: 937.708us (937.708us)
+           - Open Finished: 1.739ms (801.969us)
+           - First Batch Produced: 667.297ms (665.557ms)
+           - First Batch Sent: 667.298ms (1.162us)
+           - ExecInternal Finished: 668.830ms (1.532ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.25 MB (17034131)
+         - CompletionTime: 782.808ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 20.75 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 157 (157)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.090ms
+         - TotalStorageWaitTime: 630.593ms
+         - TotalThreadsInvoluntaryContextSwitches: 11 (11)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 189 (189)
+         - TotalThreadsTotalWallClockTime: 667.870ms
+           - TotalThreadsSysTime: 2.382ms
+           - TotalThreadsUserTime: 23.824ms
+         - TotalThreadsVoluntaryContextSwitches: 222 (222)
+         - TotalTime: 668.097ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 667.080ms
+             - ExecTreeExecTime: 665.811ms
+           - OpenTime: 796.744us
+             - ExecTreeOpenTime: 791.703us
+           - PrepareTime: 192.528us
+             - ExecTreePrepareTime: 60.969us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 1.06 MB/sec ; Min: 454.71 KB/sec ; Max: 1.50 MB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 168.897us ; Min: 64.980us ; Max: 363.865us ; Sum: 4.053ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 62.573us ; Min: 11.166us ; Max: 584.165us ; Sum: 1.501ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.090ms
+           - PeakMemoryUsage: 3.32 KB (3397)
+           - RowsSent: 157 (157)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 19.118us
+           - TotalBytesSent: 2.20 KB (2256)
+           - TotalTime: 1.289ms
+           - TransmitDataTime: 34.626us
+           - UncompressedRowBatchSize: 3.22 KB (3297)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 667.641ms
+             - Open Started: 939.718us (939.718us)
+             - Open Finished: 1.730ms (790.885us)
+             - First Batch Requested: 1.741ms (10.597us)
+             - First Batch Returned: 667.296ms (665.554ms)
+             - Last Batch Returned: 667.622ms (326.226us)
+             - Closed: 667.641ms (19.057us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 157 (157)
+           - RowsReturnedRate: 235.00 /sec
+           - TotalTime: 666.661ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 196.615us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 157 (157)
+             - StreamingTime: 1.259ms
+            Buffer pool:
+               - AllocTime: 134.050us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 106.077us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 157 (157)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):157
+          ExecOption: Codegen enabled: 0 out of 157, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 667.272ms
+             - Open Started: 940.030us (940.030us)
+             - Open Finished: 1.347ms (407.873us)
+             - First Batch Requested: 1.747ms (399.615us)
+             - First Batch Returned: 121.601ms (119.854ms)
+             - Last Batch Returned: 667.236ms (545.634ms)
+             - Closed: 667.272ms (36.075us)
+           - BytesReadSeries (50.000ms): 0, 0, 300.00 KB, 1.07 MB, 1.95 MB, 3.32 MB, 4.79 MB, 6.35 MB, 6.45 MB, 7.20 MB, 8.16 MB, 9.85 MB, 10.90 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.086ms ; Min: 694.505us ; Max: 119.767ms ; Sum: 641.600ms ; Number of samples: 157)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.62 MB (20578304) ; Number of samples: 157)
+           - InitialRangeIdealReservation: (Avg: 112.10 KB (114792) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 17.19 MB (18022400) ; Number of samples: 157)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 12.25 MB (12847177)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 12.25 MB (12847177)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 12.25 MB (12847177)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 157 (157)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 24.598us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 157 (157)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 42.90 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 157 (157)
+           - RowsReturnedRate: 236.00 /sec
+           - ScanRangesComplete: 157 (157)
+           - ScannerIoWaitTime: 630.593ms
+           - TotalRawHdfsOpenFileTime: 328.021ms
+           - TotalRawHdfsReadTime: 285.591ms
+           - TotalReadThroughput: 16.77 MB/sec
+           - TotalTime: 664.194ms
+          Buffer pool:
+             - AllocTime: 262.749us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 17.19 MB (18022400)
+             - CumulativeAllocations: 157 (157)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 63.026us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000004 (host=surya-Precision-5560:27000):
+        Last report received time: 2026-08-02 18:55:02.636
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/15.99 MB
+        Fragment Instance Lifecycle Event Timeline: 668.246ms
+           - Prepare Finished: 1.004ms (1.004ms)
+           - Open Finished: 1.805ms (801.162us)
+           - First Batch Produced: 667.103ms (665.298ms)
+           - First Batch Sent: 667.104ms (1.194us)
+           - ExecInternal Finished: 668.246ms (1.141ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 15.99 MB (16767905)
+         - CompletionTime: 782.626ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 20.43 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 21.32 MB (22352896)
+         - RowsProduced: 151 (151)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 695.833us
+         - TotalStorageWaitTime: 626.718ms
+         - TotalThreadsInvoluntaryContextSwitches: 16 (16)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 178 (178)
+         - TotalThreadsTotalWallClockTime: 667.212ms
+           - TotalThreadsSysTime: 3.610ms
+           - TotalThreadsUserTime: 21.659ms
+         - TotalThreadsVoluntaryContextSwitches: 227 (227)
+         - TotalTime: 667.439ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 666.428ms
+             - ExecTreeExecTime: 665.525ms
+           - OpenTime: 793.096us
+             - ExecTreeOpenTime: 788.422us
+           - PrepareTime: 198.292us
+             - ExecTreePrepareTime: 75.872us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 614.53 KB/sec ; Min: 326.56 KB/sec ; Max: 1.29 MB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 218.279us ; Min: 98.571us ; Max: 311.259us ; Sum: 5.238ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 48.903us ; Min: 7.449us ; Max: 174.711us ; Sum: 1.173ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 695.833us
+           - PeakMemoryUsage: 3.07 KB (3147)
+           - RowsSent: 151 (151)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 16.001us
+           - TotalBytesSent: 2.15 KB (2201)
+           - TotalTime: 907.690us
+           - TransmitDataTime: 75.102us
+           - UncompressedRowBatchSize: 3.10 KB (3171)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 667.411ms
+             - Open Started: 1.006ms (1.006ms)
+             - Open Finished: 1.793ms (787.659us)
+             - First Batch Requested: 1.806ms (13.041us)
+             - First Batch Returned: 667.102ms (665.295ms)
+             - Last Batch Returned: 667.393ms (290.337us)
+             - Closed: 667.411ms (18.462us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 226.00 /sec
+           - TotalTime: 666.386ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 167.799us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 10 (10)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 151 (151)
+             - StreamingTime: 1.179ms
+            Buffer pool:
+               - AllocTime: 109.313us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 86.600us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 151 (151)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:7.692% 1:92.31% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):151
+          ExecOption: Codegen enabled: 0 out of 151, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 667.068ms
+             - Open Started: 1.006ms (1.006ms)
+             - Open Finished: 1.382ms (376.285us)
+             - First Batch Requested: 1.808ms (425.967us)
+             - First Batch Returned: 84.511ms (82.702ms)
+             - Last Batch Returned: 666.995ms (582.484ms)
+             - Closed: 667.068ms (73.217us)
+           - BytesReadSeries (50.000ms): 0, 0, 400.00 KB, 1000.00 KB, 1.86 MB, 3.12 MB, 4.69 MB, 5.86 MB, 6.04 MB, 6.95 MB, 8.05 MB, 9.68 MB, 10.60 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.220ms ; Min: 686.220us ; Max: 82.560ms ; Sum: 637.249ms ; Number of samples: 151)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 18.88 MB (19791872) ; Number of samples: 151)
+           - InitialRangeIdealReservation: (Avg: 113.59 KB (116315) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.75 MB (17563648) ; Number of samples: 151)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.92
+           - BytesRead: 11.78 MB (12351548)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.78 MB (12351548)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.78 MB (12351548)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 151 (151)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 25.663us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 151 (151)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 37.41 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 227.00 /sec
+           - ScanRangesComplete: 151 (151)
+           - ScannerIoWaitTime: 626.718ms
+           - TotalRawHdfsOpenFileTime: 297.394ms
+           - TotalRawHdfsReadTime: 314.911ms
+           - TotalReadThroughput: 16.31 MB/sec
+           - TotalTime: 663.981ms
+          Buffer pool:
+             - AllocTime: 279.896us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.75 MB (17563648)
+             - CumulativeAllocations: 151 (151)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 77.446us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000009 (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.17 MB
+        Fragment Instance Lifecycle Event Timeline: 656.496ms
+           - Prepare Finished: 433.307us (433.307us)
+           - Open Finished: 1.228ms (795.191us)
+           - First Batch Produced: 653.791ms (652.562ms)
+           - First Batch Sent: 653.792ms (1.607us)
+           - ExecInternal Finished: 656.496ms (2.703ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 10.90 KB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.17 MB (16956106)
+         - CompletionTime: 710.797ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.75 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 149 (149)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 2.262ms
+         - TotalStorageWaitTime: 611.831ms
+         - TotalThreadsInvoluntaryContextSwitches: 16 (16)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 199 (199)
+         - TotalThreadsTotalWallClockTime: 656.041ms
+           - TotalThreadsSysTime: 10.567ms
+           - TotalThreadsUserTime: 15.622ms
+         - TotalThreadsVoluntaryContextSwitches: 221 (221)
+         - TotalTime: 656.364ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 655.255ms
+             - ExecTreeExecTime: 652.792ms
+           - OpenTime: 792.010us
+             - ExecTreeOpenTime: 785.798us
+           - PrepareTime: 285.165us
+             - ExecTreePrepareTime: 97.668us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.06 KB
+           - NetworkThroughput: (Avg: 276.44 KB/sec ; Min: 57.42 KB/sec ; Max: 430.00 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 456.069us ; Min: 62.579us ; Max: 1.499ms ; Sum: 10.945ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 66.484us ; Min: 7.517us ; Max: 552.797us ; Sum: 1.595ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 2.262ms
+           - PeakMemoryUsage: 3.02 KB (3092)
+           - RowsSent: 149 (149)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 18.105us
+           - TotalBytesSent: 2.06 KB (2109)
+           - TotalTime: 2.485ms
+           - TransmitDataTime: 40.372us
+           - UncompressedRowBatchSize: 3.06 KB (3129)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 654.120ms
+             - Open Started: 435.896us (435.896us)
+             - Open Finished: 1.221ms (785.142us)
+             - First Batch Requested: 1.230ms (8.980us)
+             - First Batch Returned: 653.790ms (652.560ms)
+             - Last Batch Returned: 654.095ms (304.871us)
+             - Closed: 654.120ms (25.910us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 227.00 /sec
+           - TotalTime: 653.672ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 166.237us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 10 (10)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 149 (149)
+             - StreamingTime: 1.294ms
+            Buffer pool:
+               - AllocTime: 125.955us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 95.263us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 149 (149)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):149
+          ExecOption: Codegen enabled: 0 out of 149, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 653.759ms
+             - Open Started: 436.267us (436.267us)
+             - Open Finished: 957.282us (521.015us)
+             - First Batch Requested: 1.234ms (277.252us)
+             - First Batch Returned: 83.229ms (81.994ms)
+             - Last Batch Returned: 653.356ms (570.127ms)
+             - Closed: 653.759ms (402.416us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 400.00 KB, 1.17 MB, 2.44 MB, 3.32 MB, 4.98 MB, 6.04 MB, 7.21 MB, 8.36 MB, 9.45 MB, 10.48 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.180ms ; Min: 907.582us ; Max: 81.877ms ; Sum: 622.840ms ; Number of samples: 149)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 18.62 MB (19529728) ; Number of samples: 149)
+           - InitialRangeIdealReservation: (Avg: 111.68 KB (114358) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.25 MB (17039360) ; Number of samples: 149)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 11.60 MB (12164972)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.60 MB (12164972)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.60 MB (12164972)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 149 (149)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 19.996us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 149 (149)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 36.51 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 149 (149)
+           - RowsReturnedRate: 228.00 /sec
+           - ScanRangesComplete: 149 (149)
+           - ScannerIoWaitTime: 611.831ms
+           - TotalRawHdfsOpenFileTime: 282.901ms
+           - TotalRawHdfsReadTime: 317.792ms
+           - TotalReadThroughput: 16.13 MB/sec
+           - TotalTime: 650.759ms
+          Buffer pool:
+             - AllocTime: 300.452us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.25 MB (17039360)
+             - CumulativeAllocations: 149 (149)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 93.655us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee30000000b (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.42 MB
+        Fragment Instance Lifecycle Event Timeline: 656.503ms
+           - Prepare Finished: 439.589us (439.589us)
+           - Open Finished: 1.205ms (765.512us)
+           - First Batch Produced: 653.757ms (652.552ms)
+           - First Batch Sent: 653.760ms (3.174us)
+           - ExecInternal Finished: 656.503ms (2.742ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 11.37 KB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.42 MB (17217968)
+         - CompletionTime: 710.502ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 23.11 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 155 (155)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 2.339ms
+         - TotalStorageWaitTime: 614.846ms
+         - TotalThreadsInvoluntaryContextSwitches: 13 (13)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 180 (180)
+         - TotalThreadsTotalWallClockTime: 656.043ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 26.693ms
+         - TotalThreadsVoluntaryContextSwitches: 215 (215)
+         - TotalTime: 656.281ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 655.289ms
+             - ExecTreeExecTime: 652.778ms
+           - OpenTime: 761.302us
+             - ExecTreeOpenTime: 754.443us
+           - PrepareTime: 203.978us
+             - ExecTreePrepareTime: 75.695us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.16 KB
+           - NetworkThroughput: (Avg: 280.89 KB/sec ; Min: 96.72 KB/sec ; Max: 512.13 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 473.914us ; Min: 65.203us ; Max: 1.647ms ; Sum: 11.373ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 102.630us ; Min: 8.572us ; Max: 766.703us ; Sum: 2.463ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 2.339ms
+           - PeakMemoryUsage: 3.61 KB (3692)
+           - RowsSent: 155 (155)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 16.007us
+           - TotalBytesSent: 2.16 KB (2214)
+           - TotalTime: 2.520ms
+           - TransmitDataTime: 36.002us
+           - UncompressedRowBatchSize: 3.18 KB (3255)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 654.072ms
+             - Open Started: 443.610us (443.610us)
+             - Open Finished: 1.197ms (753.801us)
+             - First Batch Requested: 1.206ms (9.421us)
+             - First Batch Returned: 653.756ms (652.549ms)
+             - Last Batch Returned: 654.051ms (295.526us)
+             - Closed: 654.072ms (20.634us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 155 (155)
+           - RowsReturnedRate: 237.00 /sec
+           - TotalTime: 653.605ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 170.541us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 155 (155)
+             - StreamingTime: 1.332ms
+            Buffer pool:
+               - AllocTime: 121.533us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 92.596us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 155 (155)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:7.692% 1:92.31% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):155
+          ExecOption: Codegen enabled: 0 out of 155, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 653.727ms
+             - Open Started: 443.904us (443.904us)
+             - Open Finished: 936.861us (492.957us)
+             - First Batch Requested: 1.210ms (273.722us)
+             - First Batch Returned: 83.290ms (82.079ms)
+             - Last Batch Returned: 653.281ms (569.991ms)
+             - Closed: 653.727ms (446.657us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 400.00 KB, 1.27 MB, 2.44 MB, 3.42 MB, 5.27 MB, 6.45 MB, 7.68 MB, 8.83 MB, 9.98 MB, 10.89 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.037ms ; Min: 803.720us ; Max: 81.968ms ; Sum: 625.740ms ; Number of samples: 155)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.38 MB (20316160) ; Number of samples: 155)
+           - InitialRangeIdealReservation: (Avg: 112.31 KB (115005) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 17.00 MB (17825792) ; Number of samples: 155)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.92
+           - BytesRead: 12.12 MB (12704569)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 12.12 MB (12704569)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 12.12 MB (12704569)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 155 (155)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 20.393us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 155 (155)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 39.10 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 155 (155)
+           - RowsReturnedRate: 238.00 /sec
+           - ScanRangesComplete: 155 (155)
+           - ScannerIoWaitTime: 614.846ms
+           - TotalRawHdfsOpenFileTime: 286.463ms
+           - TotalRawHdfsReadTime: 309.854ms
+           - TotalReadThroughput: 16.76 MB/sec
+           - TotalTime: 650.768ms
+          Buffer pool:
+             - AllocTime: 296.365us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 17.00 MB (17825792)
+             - CumulativeAllocations: 155 (155)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 89.888us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee30000000c (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/21.36 MB
+        Fragment Instance Lifecycle Event Timeline: 656.244ms
+           - Prepare Finished: 518.009us (518.009us)
+           - Open Finished: 1.436ms (918.064us)
+           - First Batch Produced: 653.784ms (652.347ms)
+           - First Batch Sent: 653.785ms (1.591us)
+           - ExecInternal Finished: 656.244ms (2.459ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 21.36 MB (22399417)
+         - CompletionTime: 710.376ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 30.07 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 152 (152)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 2.000ms
+         - TotalStorageWaitTime: 606.869ms
+         - TotalThreadsInvoluntaryContextSwitches: 2 (2)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 203 (203)
+         - TotalThreadsTotalWallClockTime: 655.699ms
+           - TotalThreadsSysTime: 5.234ms
+           - TotalThreadsUserTime: 20.937ms
+         - TotalThreadsVoluntaryContextSwitches: 231 (231)
+         - TotalTime: 655.956ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 654.789ms
+             - ExecTreeExecTime: 652.593ms
+           - OpenTime: 915.466us
+             - ExecTreeOpenTime: 911.099us
+           - PrepareTime: 209.765us
+             - ExecTreePrepareTime: 60.844us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 285.22 KB/sec ; Min: 87.39 KB/sec ; Max: 599.46 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 577.842us ; Min: 73.934us ; Max: 1.497ms ; Sum: 13.868ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 35.569us ; Min: 8.717us ; Max: 136.014us ; Sum: 853.670us ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 2.000ms
+           - PeakMemoryUsage: 2.95 KB (3023)
+           - RowsSent: 152 (152)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 16.213us
+           - TotalBytesSent: 2.16 KB (2214)
+           - TotalTime: 2.212ms
+           - TransmitDataTime: 31.048us
+           - UncompressedRowBatchSize: 3.12 KB (3192)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 654.134ms
+             - Open Started: 520.076us (520.076us)
+             - Open Finished: 1.430ms (910.512us)
+             - First Batch Requested: 1.436ms (6.218us)
+             - First Batch Returned: 653.783ms (652.346ms)
+             - Last Batch Returned: 654.103ms (320.300us)
+             - Closed: 654.134ms (31.488us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 152 (152)
+           - RowsReturnedRate: 232.00 /sec
+           - TotalTime: 653.562ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 178.628us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 10 (10)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 152 (152)
+             - StreamingTime: 1.323ms
+            Buffer pool:
+               - AllocTime: 160.148us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 131.657us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 152 (152)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:7.692% 1:92.31% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):152
+          ExecOption: Codegen enabled: 0 out of 152, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 653.752ms
+             - Open Started: 520.385us (520.385us)
+             - Open Finished: 1.103ms (583.395us)
+             - First Batch Requested: 1.440ms (336.443us)
+             - First Batch Returned: 83.238ms (81.797ms)
+             - Last Batch Returned: 653.379ms (570.141ms)
+             - Closed: 653.752ms (372.978us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 400.00 KB, 1.27 MB, 2.54 MB, 3.61 MB, 5.47 MB, 6.45 MB, 7.61 MB, 8.69 MB, 9.84 MB, 10.81 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.060ms ; Min: 913.560us ; Max: 81.722ms ; Sum: 617.216ms ; Number of samples: 152)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.00 MB (19922944) ; Number of samples: 152)
+           - InitialRangeIdealReservation: (Avg: 112.00 KB (114688) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.62 MB (17432576) ; Number of samples: 152)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.92
+           - BytesRead: 11.93 MB (12511977)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.93 MB (12511977)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.93 MB (12511977)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 152 (152)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 19.950us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 152 (152)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 39.49 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 152 (152)
+           - RowsReturnedRate: 233.00 /sec
+           - ScanRangesComplete: 152 (152)
+           - ScannerIoWaitTime: 606.869ms
+           - TotalRawHdfsOpenFileTime: 290.491ms
+           - TotalRawHdfsReadTime: 302.140ms
+           - TotalReadThroughput: 16.64 MB/sec
+           - TotalTime: 650.761ms
+          Buffer pool:
+             - AllocTime: 379.941us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.62 MB (17432576)
+             - CumulativeAllocations: 152 (152)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 168.525us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee30000000a (host=surya-Precision-5560:27002):
+        Last report received time: 2026-08-02 18:55:02.560
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.14 MB
+        Fragment Instance Lifecycle Event Timeline: 656.077ms
+           - Prepare Finished: 509.841us (509.841us)
+           - Open Finished: 1.435ms (926.067us)
+           - First Batch Produced: 653.346ms (651.910ms)
+           - First Batch Sent: 653.348ms (2.176us)
+           - ExecInternal Finished: 656.077ms (2.729ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.14 MB (16928483)
+         - CompletionTime: 710.611ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.72 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 17.21 MB (18043904)
+         - RowsProduced: 152 (152)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 2.322ms
+         - TotalStorageWaitTime: 614.730ms
+         - TotalThreadsInvoluntaryContextSwitches: 13 (13)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 183 (183)
+         - TotalThreadsTotalWallClockTime: 655.537ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 26.312ms
+         - TotalThreadsVoluntaryContextSwitches: 210 (210)
+         - TotalTime: 655.878ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 654.622ms
+             - ExecTreeExecTime: 652.108ms
+           - OpenTime: 922.212us
+             - ExecTreeOpenTime: 916.080us
+           - PrepareTime: 296.937us
+             - ExecTreePrepareTime: 69.978us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 168.47 KB/sec ; Min: 57.05 KB/sec ; Max: 357.16 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 737.372us ; Min: 112.914us ; Max: 1.887ms ; Sum: 17.696ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 75.171us ; Min: 12.947us ; Max: 276.738us ; Sum: 1.804ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 2.322ms
+           - PeakMemoryUsage: 3.03 KB (3105)
+           - RowsSent: 152 (152)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 23.993us
+           - TotalBytesSent: 2.14 KB (2193)
+           - TotalTime: 2.567ms
+           - TransmitDataTime: 37.287us
+           - UncompressedRowBatchSize: 3.12 KB (3192)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 653.631ms
+             - Open Started: 512.866us (512.866us)
+             - Open Finished: 1.428ms (915.376us)
+             - First Batch Requested: 1.436ms (8.753us)
+             - First Batch Returned: 653.344ms (651.907ms)
+             - Last Batch Returned: 653.607ms (263.011us)
+             - Closed: 653.631ms (23.905us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 152 (152)
+           - RowsReturnedRate: 232.00 /sec
+           - TotalTime: 653.091ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 139.871us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 152 (152)
+             - StreamingTime: 1.294ms
+            Buffer pool:
+               - AllocTime: 125.201us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 98.588us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 152 (152)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):152
+          ExecOption: Codegen enabled: 0 out of 152, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 653.315ms
+             - Open Started: 513.337us (513.337us)
+             - Open Finished: 1.066ms (553.498us)
+             - First Batch Requested: 1.440ms (373.888us)
+             - First Batch Returned: 83.248ms (81.808ms)
+             - Last Batch Returned: 653.253ms (570.004ms)
+             - Closed: 653.315ms (62.194us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 400.00 KB, 1.27 MB, 2.34 MB, 3.52 MB, 5.08 MB, 6.55 MB, 7.78 MB, 8.93 MB, 10.02 MB, 10.99 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 4.113ms ; Min: 972.204us ; Max: 81.727ms ; Sum: 625.319ms ; Number of samples: 152)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.00 MB (19922944) ; Number of samples: 152)
+           - InitialRangeIdealReservation: (Avg: 113.68 KB (116412) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.88 MB (17694720) ; Number of samples: 152)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 11.94 MB (12519491)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.94 MB (12519491)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.94 MB (12519491)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 152 (152)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 20.689us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 152 (152)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 40.07 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 152 (152)
+           - RowsReturnedRate: 233.00 /sec
+           - ScanRangesComplete: 152 (152)
+           - ScannerIoWaitTime: 614.730ms
+           - TotalRawHdfsOpenFileTime: 298.134ms
+           - TotalRawHdfsReadTime: 297.981ms
+           - TotalReadThroughput: 16.91 MB/sec
+           - TotalTime: 650.647ms
+          Buffer pool:
+             - AllocTime: 286.649us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.88 MB (17694720)
+             - CumulativeAllocations: 152 (152)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 81.247us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000006 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.24 MB
+        Fragment Instance Lifecycle Event Timeline: 630.480ms
+           - Prepare Finished: 412.559us (412.559us)
+           - Open Finished: 1.163ms (751.370us)
+           - First Batch Produced: 629.676ms (628.512ms)
+           - First Batch Sent: 629.678ms (1.677us)
+           - ExecInternal Finished: 630.480ms (801.614us)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.24 MB (17026770)
+         - CompletionTime: 710.175ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.86 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 153 (153)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 467.366us
+         - TotalStorageWaitTime: 587.252ms
+         - TotalThreadsInvoluntaryContextSwitches: 19 (19)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 206 (206)
+         - TotalThreadsTotalWallClockTime: 630.042ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 25.275ms
+         - TotalThreadsVoluntaryContextSwitches: 221 (221)
+         - TotalTime: 630.277ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 629.302ms
+             - ExecTreeExecTime: 628.668ms
+           - OpenTime: 747.388us
+             - ExecTreeOpenTime: 742.453us
+           - PrepareTime: 208.334us
+             - ExecTreePrepareTime: 53.992us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 810.58 KB/sec ; Min: 409.86 KB/sec ; Max: 1.19 MB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 156.098us ; Min: 56.858us ; Max: 257.144us ; Sum: 3.746ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 55.661us ; Min: 15.827us ; Max: 180.107us ; Sum: 1.335ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 467.366us
+           - PeakMemoryUsage: 2.94 KB (3014)
+           - RowsSent: 153 (153)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 14.293us
+           - TotalBytesSent: 2.18 KB (2228)
+           - TotalTime: 651.580us
+           - TransmitDataTime: 37.058us
+           - UncompressedRowBatchSize: 3.14 KB (3213)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 629.907ms
+             - Open Started: 414.564us (414.564us)
+             - Open Finished: 1.156ms (741.849us)
+             - First Batch Requested: 1.165ms (9.024us)
+             - First Batch Returned: 629.675ms (628.509ms)
+             - Last Batch Returned: 629.886ms (211.284us)
+             - Closed: 629.907ms (20.894us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 153 (153)
+           - RowsReturnedRate: 243.00 /sec
+           - TotalTime: 629.462ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 110.057us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 153 (153)
+             - StreamingTime: 1.215ms
+            Buffer pool:
+               - AllocTime: 111.004us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 87.302us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 153 (153)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:15.38% 1:84.62% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):153
+          ExecOption: Codegen enabled: 0 out of 153, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 629.631ms
+             - Open Started: 414.833us (414.833us)
+             - Open Finished: 913.890us (499.057us)
+             - First Batch Requested: 1.185ms (271.209us)
+             - First Batch Returned: 81.664ms (80.479ms)
+             - Last Batch Returned: 629.569ms (547.905ms)
+             - Closed: 629.631ms (61.654us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 1.56 MB, 2.64 MB, 4.00 MB, 5.66 MB, 6.42 MB, 8.14 MB, 9.27 MB, 10.22 MB, 11.01 MB, 12.01 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 3.910ms ; Min: 837.747us ; Max: 80.316ms ; Sum: 598.264ms ; Number of samples: 153)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.12 MB (20054016) ; Number of samples: 153)
+           - InitialRangeIdealReservation: (Avg: 114.20 KB (116936) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 17.06 MB (17891328) ; Number of samples: 153)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.85
+           - BytesRead: 12.01 MB (12588170)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 12.01 MB (12588170)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 12.01 MB (12588170)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 153 (153)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 21.333us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 153 (153)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 43.17 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 153 (153)
+           - RowsReturnedRate: 243.00 /sec
+           - ScanRangesComplete: 153 (153)
+           - ScannerIoWaitTime: 587.252ms
+           - TotalRawHdfsOpenFileTime: 286.842ms
+           - TotalRawHdfsReadTime: 278.090ms
+           - TotalReadThroughput: 18.47 MB/sec
+           - TotalTime: 627.243ms
+          Buffer pool:
+             - AllocTime: 299.514us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 17.06 MB (17891328)
+             - CumulativeAllocations: 153 (153)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 96.243us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000005 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.07 MB
+        Fragment Instance Lifecycle Event Timeline: 623.906ms
+           - Prepare Finished: 412.449us (412.449us)
+           - Open Finished: 1.137ms (724.754us)
+           - First Batch Produced: 621.750ms (620.613ms)
+           - First Batch Sent: 621.752ms (1.790us)
+           - ExecInternal Finished: 623.906ms (2.153ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.07 MB (16847913)
+         - CompletionTime: 710.373ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.62 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 150 (150)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.725ms
+         - TotalStorageWaitTime: 572.202ms
+         - TotalThreadsInvoluntaryContextSwitches: 8 (8)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 163 (163)
+         - TotalThreadsTotalWallClockTime: 623.465ms
+           - TotalThreadsSysTime: 5.098ms
+           - TotalThreadsUserTime: 20.112ms
+         - TotalThreadsVoluntaryContextSwitches: 206 (206)
+         - TotalTime: 623.737ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 622.749ms
+             - ExecTreeExecTime: 620.845ms
+           - OpenTime: 721.530us
+             - ExecTreeOpenTime: 715.851us
+           - PrepareTime: 242.113us
+             - ExecTreePrepareTime: 69.772us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 188.68 KB/sec ; Min: 90.63 KB/sec ; Max: 320.18 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 590.888us ; Min: 130.485us ; Max: 1.338ms ; Sum: 14.181ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 213.990us ; Min: 7.131us ; Max: 794.180us ; Sum: 5.135ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.725ms
+           - PeakMemoryUsage: 2.96 KB (3027)
+           - RowsSent: 150 (150)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 18.089us
+           - TotalBytesSent: 2.14 KB (2196)
+           - TotalTime: 1.919ms
+           - TransmitDataTime: 27.056us
+           - UncompressedRowBatchSize: 3.08 KB (3150)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 622.075ms
+             - Open Started: 415.139us (415.139us)
+             - Open Finished: 1.130ms (715.273us)
+             - First Batch Requested: 1.138ms (8.125us)
+             - First Batch Returned: 621.749ms (620.611ms)
+             - Last Batch Returned: 622.055ms (305.747us)
+             - Closed: 622.075ms (20.484us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 150 (150)
+           - RowsReturnedRate: 241.00 /sec
+           - TotalTime: 621.627ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 165.609us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 8 (8)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 150 (150)
+             - StreamingTime: 1.272ms
+            Buffer pool:
+               - AllocTime: 129.041us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 101.925us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 150 (150)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:0% 1:100% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):150
+          ExecOption: Codegen enabled: 0 out of 150, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 621.729ms
+             - Open Started: 415.434us (415.434us)
+             - Open Finished: 895.165us (479.731us)
+             - First Batch Requested: 1.142ms (247.124us)
+             - First Batch Returned: 81.665ms (80.523ms)
+             - Last Batch Returned: 621.573ms (539.907ms)
+             - Closed: 621.729ms (156.556us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 1.46 MB, 2.64 MB, 3.61 MB, 5.18 MB, 6.04 MB, 7.83 MB, 8.89 MB, 9.97 MB, 10.76 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 3.885ms ; Min: 881.439us ; Max: 80.430ms ; Sum: 582.792ms ; Number of samples: 150)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 18.75 MB (19660800) ; Number of samples: 150)
+           - InitialRangeIdealReservation: (Avg: 113.49 KB (116217) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.62 MB (17432576) ; Number of samples: 150)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 1.00
+           - BytesRead: 11.71 MB (12280166)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.71 MB (12280166)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.71 MB (12280166)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 150 (150)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 21.964us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 150 (150)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 42.23 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 150 (150)
+           - RowsReturnedRate: 242.00 /sec
+           - ScanRangesComplete: 150 (150)
+           - ScannerIoWaitTime: 572.202ms
+           - TotalRawHdfsOpenFileTime: 280.981ms
+           - TotalRawHdfsReadTime: 277.347ms
+           - TotalReadThroughput: 17.93 MB/sec
+           - TotalTime: 619.211ms
+          Buffer pool:
+             - AllocTime: 275.086us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.62 MB (17432576)
+             - CumulativeAllocations: 150 (150)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 71.473us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000007 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.22 MB
+        Fragment Instance Lifecycle Event Timeline: 623.910ms
+           - Prepare Finished: 466.132us (466.132us)
+           - Open Finished: 1.198ms (732.470us)
+           - First Batch Produced: 621.596ms (620.398ms)
+           - First Batch Sent: 621.599ms (2.523us)
+           - ExecInternal Finished: 623.910ms (2.311ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.22 MB (17006138)
+         - CompletionTime: 709.893ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.85 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 154 (154)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.833ms
+         - TotalStorageWaitTime: 582.633ms
+         - TotalThreadsInvoluntaryContextSwitches: 7 (7)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 190 (190)
+         - TotalThreadsTotalWallClockTime: 623.414ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 26.407ms
+         - TotalThreadsVoluntaryContextSwitches: 229 (229)
+         - TotalTime: 623.665ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 622.693ms
+             - ExecTreeExecTime: 620.625ms
+           - OpenTime: 728.735us
+             - ExecTreeOpenTime: 723.581us
+           - PrepareTime: 213.320us
+             - ExecTreePrepareTime: 84.736us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 154.19 KB/sec ; Min: 56.03 KB/sec ; Max: 293.04 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 699.908us ; Min: 77.858us ; Max: 1.521ms ; Sum: 16.797ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 146.757us ; Min: 7.790us ; Max: 645.597us ; Sum: 3.522ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.833ms
+           - PeakMemoryUsage: 3.68 KB (3773)
+           - RowsSent: 154 (154)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 31.076us
+           - TotalBytesSent: 2.14 KB (2195)
+           - TotalTime: 2.075ms
+           - TransmitDataTime: 50.646us
+           - UncompressedRowBatchSize: 3.16 KB (3234)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 621.928ms
+             - Open Started: 468.240us (468.240us)
+             - Open Finished: 1.191ms (723.069us)
+             - First Batch Requested: 1.199ms (8.451us)
+             - First Batch Returned: 621.595ms (620.395ms)
+             - Last Batch Returned: 621.903ms (308.355us)
+             - Closed: 621.928ms (25.148us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 154 (154)
+           - RowsReturnedRate: 247.00 /sec
+           - TotalTime: 621.430ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 162.213us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 154 (154)
+             - StreamingTime: 1.284ms
+            Buffer pool:
+               - AllocTime: 137.920us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 106.290us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 154 (154)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:33.33% 1:66.67% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):154
+          ExecOption: Codegen enabled: 0 out of 154, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 621.543ms
+             - Open Started: 468.579us (468.579us)
+             - Open Finished: 965.794us (497.215us)
+             - First Batch Requested: 1.203ms (237.913us)
+             - First Batch Returned: 81.613ms (80.409ms)
+             - Last Batch Returned: 621.492ms (539.878ms)
+             - Closed: 621.543ms (50.816us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 1.46 MB, 2.44 MB, 4.10 MB, 5.76 MB, 6.54 MB, 8.26 MB, 9.39 MB, 10.40 MB, 11.19 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 3.852ms ; Min: 847.816us ; Max: 80.245ms ; Sum: 593.360ms ; Number of samples: 154)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 19.25 MB (20185088) ; Number of samples: 154)
+           - InitialRangeIdealReservation: (Avg: 113.87 KB (116603) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 17.12 MB (17956864) ; Number of samples: 154)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.67
+           - BytesRead: 12.14 MB (12727941)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 12.14 MB (12727941)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 12.14 MB (12727941)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 154 (154)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 22.115us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 154 (154)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 43.55 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 154 (154)
+           - RowsReturnedRate: 248.00 /sec
+           - ScanRangesComplete: 154 (154)
+           - ScannerIoWaitTime: 582.633ms
+           - TotalRawHdfsOpenFileTime: 285.599ms
+           - TotalRawHdfsReadTime: 278.738ms
+           - TotalReadThroughput: 18.65 MB/sec
+           - TotalTime: 619.046ms
+          Buffer pool:
+             - AllocTime: 286.719us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 17.12 MB (17956864)
+             - CumulativeAllocations: 154 (154)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 84.033us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns
+      Instance 7040d1f43aed2f6d:25a35ee300000008 (host=surya-Precision-5560:27001):
+        Last report received time: 2026-08-02 18:55:02.562
+        Hdfs split stats (<volume id>:<# splits>/<split lengths>): 0:152/16.31 MB
+        Fragment Instance Lifecycle Event Timeline: 623.896ms
+           - Prepare Finished: 543.635us (543.635us)
+           - Open Finished: 1.353ms (809.964us)
+           - First Batch Produced: 621.758ms (620.405ms)
+           - First Batch Sent: 621.760ms (1.351us)
+           - ExecInternal Finished: 623.896ms (2.136ms)
+         - MemoryUsage (50.000ms): 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB, 2.16 MB
+         - ThreadUsage (50.000ms): 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+         - RowBatchMemPoolAllocBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolAllocDuration: 0.000ns (Number of samples: 0)
+         - RowBatchMemPoolFreeBytes: 0 (Number of samples: 0)
+         - RowBatchMemPoolFreeDuration: 0.000ns (Number of samples: 0)
+         - AverageThreadTokens: 1.00
+         - BytesAssigned: 16.31 MB (17100344)
+         - CompletionTime: 709.746ms
+         - ExchangeScanRatio: 0.00
+         - ExecutionRate: 22.98 MB/sec
+         - InactiveTotalTime: 0.000ns
+         - PeakMemoryUsage: 2.16 MB (2266240)
+         - PeakReservation: 2.12 MB (2228224)
+         - PeakUsedReservation: 0
+         - PerHostPeakMemUsage: 16.49 MB (17290240)
+         - RowsProduced: 151 (151)
+         - TotalNetworkReceiveTime: 0.000ns
+         - TotalNetworkSendTime: 1.767ms
+         - TotalStorageWaitTime: 570.512ms
+         - TotalThreadsInvoluntaryContextSwitches: 38 (38)
+         - TotalThreadsMajorPageFaults: 0 (0)
+         - TotalThreadsMinorPageFaults: 202 (202)
+         - TotalThreadsTotalWallClockTime: 623.322ms
+           - TotalThreadsSysTime: 0.000ns
+           - TotalThreadsUserTime: 25.575ms
+         - TotalThreadsVoluntaryContextSwitches: 225 (225)
+         - TotalTime: 623.608ms
+        Fragment Instance Lifecycle Timings:
+           - ExecTime: 622.524ms
+             - ExecTreeExecTime: 620.589ms
+           - OpenTime: 804.923us
+             - ExecTreeOpenTime: 799.686us
+           - PrepareTime: 248.405us
+             - ExecTreePrepareTime: 73.248us
+        KrpcDataStreamSender (dst_id=2):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+           - BytesSent (50.000ms): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+           - NetworkThroughput: (Avg: 156.89 KB/sec ; Min: 58.14 KB/sec ; Max: 234.38 KB/sec ; Number of samples: 12)
+           - RpcNetworkTime: (Avg: 670.002us ; Min: 58.732us ; Max: 1.499ms ; Sum: 16.080ms ; Number of samples: 24)
+           - RpcRecvrTime: (Avg: 177.141us ; Min: 14.844us ; Max: 745.625us ; Sum: 4.251ms ; Number of samples: 24)
+           - EosSent: 12 (12)
+           - InactiveTotalTime: 1.767ms
+           - PeakMemoryUsage: 2.80 KB (2864)
+           - RowsSent: 151 (151)
+           - RpcFailure: 0 (0)
+           - RpcRetry: 0 (0)
+           - RpcSuccess: 24 (24)
+           - SerializeBatchTime: 14.331us
+           - TotalBytesSent: 2.16 KB (2215)
+           - TotalTime: 1.966ms
+           - TransmitDataTime: 24.573us
+           - UncompressedRowBatchSize: 3.10 KB (3171)
+        AGGREGATION_NODE (id=1):
+          ExecOption: Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 622.027ms
+             - Open Started: 545.678us (545.678us)
+             - Open Finished: 1.344ms (798.904us)
+             - First Batch Requested: 1.354ms (10.273us)
+             - First Batch Returned: 621.757ms (620.402ms)
+             - Last Batch Returned: 622.009ms (252.132us)
+             - Closed: 622.027ms (17.837us)
+           - InactiveTotalTime: 0.000ns
+           - PeakMemoryUsage: 2.02 MB (2122880)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 242.00 /sec
+           - TotalTime: 621.459ms
+          GroupingAggregator 0:
+            ExecOption: Streaming Preaggregation, 
+             - BuildTime: 0.000ns
+             - GetResultsTime: 129.717us
+             - HTResizeTime: 0.000ns
+             - LargestPartitionPercent: 9 (9)
+             - PartitionsCreated: 16 (16)
+             - PeakMemoryUsage: 2.01 MB (2110592)
+             - PeakReservation: 2.00 MB (2097152)
+             - PeakUsedReservation: 0
+             - ReductionFactorEstimate: 0.00
+             - ReductionFactorThresholdToExpand: 0.00
+             - RowsPassedThrough: 0 (0)
+             - RowsReturned: 151 (151)
+             - StreamingTime: 1.251ms
+            Buffer pool:
+               - AllocTime: 159.150us
+               - CompressionTime: 0.000ns
+               - CumulativeAllocationBytes: 1.19 MB (1245184)
+               - CumulativeAllocations: 19 (19)
+               - EncryptionTime: 0.000ns
+               - PeakReservation: 2.00 MB (2097152)
+               - PeakUnpinnedBytes: 0
+               - PeakUsedReservation: 1.19 MB (1245184)
+               - ReadIoBytes: 0
+               - ReadIoOps: 0 (0)
+               - ReadIoWaitTime: 0.000ns
+               - SystemAllocTime: 134.059us
+               - WriteIoBytes: 0
+               - WriteIoOps: 0 (0)
+               - WriteIoWaitTime: 0.000ns
+            Hash Table:
+               - HashBuckets: 16.38K (16384)
+               - HashCollisions: 0 (0)
+               - Probes: 151 (151)
+               - Resizes: 0 (0)
+               - Travel: 0 (0)
+        HDFS_SCAN_NODE (id=0):
+          Table Name: tpcds_parquet.store_sales
+          Hdfs Read Thread Concurrency Bucket: 0:16.67% 1:83.33% 2:0% 3:0% 4:0% 5:0% 6:0% 7:0% 8:0% 9:0% 10:0% 11:0% 12:0% 13:0% 14:0%
+          File Formats: PARQUET/Unknown(Skipped):151
+          ExecOption: Codegen enabled: 0 out of 151, Codegen Disabled: disabled due to optimization hints
+          Node Lifecycle Event Timeline: 621.733ms
+             - Open Started: 546.114us (546.114us)
+             - Open Finished: 1.046ms (500.374us)
+             - First Batch Requested: 1.359ms (312.898us)
+             - First Batch Returned: 81.801ms (80.442ms)
+             - Last Batch Returned: 621.675ms (539.874ms)
+             - Closed: 621.733ms (57.918us)
+           - BytesReadSeries (50.000ms): 0, 0, 100.00 KB, 1.37 MB, 2.44 MB, 4.00 MB, 5.47 MB, 6.32 MB, 8.03 MB, 9.22 MB, 10.18 MB, 10.97 MB
+           - ColumnarScannerActualReservation: 0 (Number of samples: 0)
+           - ColumnarScannerIdealReservation: 0 (Number of samples: 0)
+           - FooterProcessingTime: (Avg: 3.850ms ; Min: 869.772us ; Max: 80.371ms ; Sum: 581.440ms ; Number of samples: 151)
+           - InitialRangeActualReservation: (Avg: 128.00 KB (131072) ; Min: 128.00 KB (131072) ; Max: 128.00 KB (131072) ; Sum: 18.88 MB (19791872) ; Number of samples: 151)
+           - InitialRangeIdealReservation: (Avg: 114.44 KB (117183) ; Min: 64.00 KB (65536) ; Max: 128.00 KB (131072) ; Sum: 16.88 MB (17694720) ; Number of samples: 151)
+           - PageIndexProcessingTime: 0.000ns (Number of samples: 0)
+           - ParquetCompressedPageSize: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolAllocDuration: 0.000ns (Number of samples: 0)
+           - ParquetDataPagePoolFreeBytes: 0 (Number of samples: 0)
+           - ParquetDataPagePoolFreeDuration: 0.000ns (Number of samples: 0)
+           - ParquetUncompressedPageSize: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocBytes: 0 (Number of samples: 0)
+           - ScratchBatchMemAllocDuration: 0.000ns (Number of samples: 0)
+           - ScratchBatchMemFreeDuration: 0.000ns (Number of samples: 0)
+           - AverageHdfsReadThreadConcurrency: 0.83
+           - BytesRead: 11.86 MB (12441093)
+           - BytesReadDataNodeCache: 0
+           - BytesReadEncrypted: 0
+           - BytesReadErasureCoded: 0
+           - BytesReadLocal: 11.86 MB (12441093)
+           - BytesReadRemoteUnexpected: 0
+           - BytesReadShortCircuit: 11.86 MB (12441093)
+           - CachedFileHandlesHitCount: 0 (0)
+           - CachedFileHandlesMissCount: 151 (151)
+           - CollectionItemsRead: 0 (0)
+           - DataCacheHitBytes: 0
+           - DataCacheHitCount: 0 (0)
+           - DataCacheMissBytes: 0
+           - DataCacheMissCount: 0 (0)
+           - DataCachePartialHitCount: 0 (0)
+           - DecompressionTime: 0.000ns
+           - InactiveTotalTime: 0.000ns
+           - IoReadAsyncBytes: 0
+           - IoReadAsyncRequest: 0 (0)
+           - IoReadSkippedBytes: 0
+           - IoReadSyncBytes: 0
+           - IoReadSyncRequest: 0 (0)
+           - IoReadTotalBytes: 0
+           - IoReadTotalRequest: 0 (0)
+           - MaterializeTupleTime: 21.614us
+           - MaxCompressedTextFileLength: 0
+           - NumBloomFilteredRowGroups: 0 (0)
+           - NumColumns: 0 (0)
+           - NumDictFilteredRowGroups: 0 (0)
+           - NumDisksAccessed: 1 (1)
+           - NumFileMetadataRead: 151 (151)
+           - NumPages: 0 (0)
+           - NumPagesSkippedByLateMaterialization: 0 (0)
+           - NumRowGroups: 0 (0)
+           - NumRowGroupsSkippedByUnusefulFilters: 0 (0)
+           - NumRowGroupsWithPageIndex: 0 (0)
+           - NumRuntimeFilteredPages: 0 (0)
+           - NumRuntimeFilteredRowGroups: 0 (0)
+           - NumScannersWithNoReads: 0 (0)
+           - NumStatsFilteredPages: 0 (0)
+           - NumStatsFilteredRowGroups: 0 (0)
+           - NumTopLevelValuesSkipped: 0 (0)
+           - PeakMemoryUsage: 132.00 KB (135168)
+           - PerReadThreadRawHdfsThroughput: 42.99 MB/sec
+           - RemoteScanRanges: 0 (0)
+           - RowsRead: 0 (0)
+           - RowsReturned: 151 (151)
+           - RowsReturnedRate: 244.00 /sec
+           - ScanRangesComplete: 151 (151)
+           - ScannerIoWaitTime: 570.512ms
+           - TotalRawHdfsOpenFileTime: 269.984ms
+           - TotalRawHdfsReadTime: 276.008ms
+           - TotalReadThroughput: 18.28 MB/sec
+           - TotalTime: 618.086ms
+          Buffer pool:
+             - AllocTime: 252.896us
+             - CompressionTime: 0.000ns
+             - CumulativeAllocationBytes: 16.88 MB (17694720)
+             - CumulativeAllocations: 151 (151)
+             - EncryptionTime: 0.000ns
+             - PeakReservation: 128.00 KB (131072)
+             - PeakUnpinnedBytes: 0
+             - PeakUsedReservation: 128.00 KB (131072)
+             - ReadIoBytes: 0
+             - ReadIoOps: 0 (0)
+             - ReadIoWaitTime: 0.000ns
+             - SystemAllocTime: 63.756us
+             - WriteIoBytes: 0
+             - WriteIoOps: 0 (0)
+             - WriteIoWaitTime: 0.000ns

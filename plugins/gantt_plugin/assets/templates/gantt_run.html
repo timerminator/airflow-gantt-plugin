@@ -1,0 +1,164 @@
+{% extends "airflow/main.html" %}
+
+{% block page_title %}{{ dag_id }} · детали запуска — {{ appbuilder.app_name }}{% endblock %}
+
+{% block head_css %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('gantt.static', filename='gantt.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="col-xs-12 gantt-page gantt-detail-page">
+
+  <section class="gantt-card gantt-card--detail" aria-labelledby="gantt-tasks-title">
+    <div class="gantt-card-head">
+      <div class="gantt-card-heading">
+        <a class="gantt-back" href="{{ back_url }}">
+          <i class="fa fa-arrow-left" aria-hidden="true"></i>
+          <span>К диаграмме за {{ back_date_label }}</span>
+        </a>
+        <h1 class="gantt-card-title gantt-run-title" id="gantt-tasks-title">
+          <i class="fa fa-bar-chart" aria-hidden="true"></i>
+          {{ dag_id }}
+        </h1>
+        <div class="gantt-run-id" title="run_id">
+          <i class="fa fa-tag" aria-hidden="true"></i>
+          <span>{{ run_id }}</span>
+        </div>
+        <div class="gantt-card-sub gantt-run-meta">
+          <span class="gantt-badge state-{{ state_css }}">{{ state }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Тип запуска"><i class="fa fa-cogs" aria-hidden="true"></i> {{ run_type }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Старт – окончание"><i class="fa fa-arrows-h" aria-hidden="true"></i> {{ start_text }} — {{ end_text }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Длительность"><i class="fa fa-hourglass-half" aria-hidden="true"></i> {{ duration_label }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Логическая дата"><i class="fa fa-calendar-o" aria-hidden="true"></i> {{ logical_date_text }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span><i class="fa fa-globe" aria-hidden="true"></i> {{ timezone_name }} ({{ timezone_offset }})</span>
+        </div>
+      </div>
+      {% if tasks %}
+      <div class="gantt-card-tools">
+        {% if legend %}
+        <div class="gantt-legend gantt-legend--inline" aria-label="Легенда статусов задач">
+          <span class="gantt-legend-title">Статусы:</span>
+          {% for item in legend %}
+          <span class="gantt-legend-item state-{{ item.state_css }}">
+            <span class="gantt-legend-swatch" aria-hidden="true"></span>{{ item.state }}
+          </span>
+          {% endfor %}
+          {% if show_now_line %}
+          <span class="gantt-legend-item gantt-legend-now">
+            <span class="gantt-legend-now-line" aria-hidden="true"></span>сейчас
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+        <div class="gantt-zoom" role="group" aria-label="Масштаб диаграммы задач">
+          <span class="gantt-zoom-label" id="gantt-zoom-label">Масштаб</span>
+          <div class="gantt-zoom-buttons" aria-labelledby="gantt-zoom-label">
+            <button type="button" class="gantt-zoom-btn is-active" data-zoom="1" aria-pressed="true" title="Всё окно запуска">1×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="4" aria-pressed="false" title="Приблизить в 4 раза">4×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="12" aria-pressed="false" title="Приблизить в 12 раз">12×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="24" aria-pressed="false" title="Приблизить в 24 раза">24×</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if tasks %}
+    <div class="gantt-scroll"
+         id="gantt-scroll"
+         tabindex="0"
+         role="region"
+         aria-label="Диаграмма Ганта задач запуска {{ dag_id }}. Наведите курсор на полосу задачи, чтобы увидеть подробности.">
+      <div class="gantt{% if show_now_line %} gantt--now{% endif %}"
+           id="gantt-chart"
+           data-focus-pct="{{ focus_pct }}"
+           {% if show_now_line %}style="--now-x: {{ now_pct }}%;"{% endif %}>
+
+        <div class="gantt-head" role="row">
+          <div class="gantt-lane-label gantt-head-label" role="columnheader">Задача</div>
+          <div class="gantt-head-track" role="columnheader" aria-label="Шкала времени окна запуска, {{ timezone_name }}">
+            {% for tick in ticks %}
+            <span class="gantt-tick{% if tick.edge %} is-{{ tick.edge }}{% endif %}" style="left: {{ tick.left }}%;">{{ tick.label }}</span>
+            {% endfor %}
+            {% if show_now_line %}
+            <span class="gantt-now-chip {{ now_chip_class }}" style="left: {{ now_pct }}%;">Сейчас · {{ now_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% for task in tasks %}
+        {% set task_url = url_for('gantt.task_detail', dag_id=dag_id, run_id=run_id, task_id=task.task_id, map_index=task.map_index, date=back_date_iso) %}
+        <div class="gantt-row gantt-task-row{% if loop.last %} gantt-task-row--last{% endif %}{% if not task.started %} gantt-task-row--idle{% endif %}" role="row">
+          {% if task.started %}
+          <a class="gantt-lane-label gantt-task-label" href="{{ task_url }}" role="rowheader"
+             aria-label="{{ task.display_name }}: {{ task.state }}, длительность {{ task.duration_label }}. Открыть диаграмму SQL-запросов задачи">
+          {% else %}
+          <div class="gantt-lane-label gantt-task-label" role="rowheader">
+          {% endif %}
+            <div class="gantt-task-name" title="{{ task.display_name }}">{{ task.display_name }}</div>
+            <div class="gantt-task-meta">
+              <span class="gantt-badge gantt-badge-sm state-{{ task.state_css }}">{{ task.state }}</span>
+              <span class="gantt-task-operator" title="Оператор">{{ task.operator }}</span>
+              <span class="gantt-task-duration" title="Длительность задачи">
+                {% if task.started %}{{ task.duration_label }}{% else %}не запускалась{% endif %}
+              </span>
+            </div>
+          {% if task.started %}</a>{% else %}</div>{% endif %}
+          <div class="gantt-track gantt-task-track" role="cell">
+            {% if task.bar %}
+            <a class="gantt-bar gantt-bar-task state-{{ task.bar.state_css }}{% if task.bar.is_instant %} is-instant{% endif %}"
+               href="{{ task_url }}"
+               style="left: {{ task.bar.left }}%; width: {{ task.bar.width }}%;"
+               tabindex="0"
+               aria-label="{{ task.display_name }}: {{ task.state }}, длительность {{ task.duration_label }}. Открыть SQL-запросы задачи"
+               data-tip="{{ task.bar.tip | tojson | forceescape }}">
+              <span class="gantt-bar-label">{{ task.bar.label }}</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <div class="gantt-card-foot">
+      <div class="gantt-note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        <span>
+          Шкала времени построена по окну запуска: от старта DAG-рана до его завершения (для выполняющегося —
+          до текущего момента). Полоса задачи — от старта до завершения задачи; задачи, которые ещё не
+          стартовали, показаны в списке без полосы. Наведите курсор на полосу, чтобы увидеть оператор,
+          попытку и точное время; клик по строке или полосе открывает диаграмму Ганта SQL-запросов задачи;
+          кнопки масштаба приближают диаграмму.
+        </span>
+      </div>
+      <div class="gantt-generated">Данные на {{ generated_at }} · {{ timezone_name }} ({{ timezone_offset }})</div>
+    </div>
+    {% else %}
+    <div class="gantt-empty gantt-empty--inline" aria-labelledby="gantt-tasks-empty-title">
+      <div class="gantt-empty-art" aria-hidden="true">
+        <i class="fa fa-tasks"></i>
+      </div>
+      <h2 class="gantt-empty-title" id="gantt-tasks-empty-title">У этого запуска пока нет задач</h2>
+      <p class="gantt-empty-text">
+        Задачи ещё не созданы или уже удалены (например, запуск был очищен).
+        Вернитесь к <a href="{{ back_url }}">диаграмме за {{ back_date_label }}</a>.
+      </p>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block tail_js %}
+  {{ super() }}
+  <script src="{{ url_for('gantt.static', filename='gantt.js') }}"></script>
+{% endblock %}

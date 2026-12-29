@@ -1,0 +1,193 @@
+{% extends "airflow/main.html" %}
+
+{% block page_title %}{{ display_name }} · SQL-запросы задачи — {{ appbuilder.app_name }}{% endblock %}
+
+{% block head_css %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('gantt.static', filename='gantt.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="col-xs-12 gantt-page gantt-detail-page gantt-sql-page">
+
+  <section class="gantt-card gantt-card--detail" aria-labelledby="gantt-queries-title">
+    <div class="gantt-card-head">
+      <div class="gantt-card-heading">
+        <a class="gantt-back" href="{{ back_url }}">
+          <i class="fa fa-arrow-left" aria-hidden="true"></i>
+          <span>К задачам запуска</span>
+        </a>
+        <h1 class="gantt-card-title gantt-run-title" id="gantt-queries-title">
+          <i class="fa fa-database" aria-hidden="true"></i>
+          {{ display_name }}
+        </h1>
+        <div class="gantt-run-id" title="dag_id / run_id">
+          <i class="fa fa-tag" aria-hidden="true"></i>
+          <span>{{ dag_id }} / {{ run_id }}</span>
+        </div>
+        <div class="gantt-card-sub gantt-run-meta">
+          <span class="gantt-badge state-{{ state_css }}">{{ state }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Оператор"><i class="fa fa-cube" aria-hidden="true"></i> {{ operator }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Старт – окончание задачи"><i class="fa fa-arrows-h" aria-hidden="true"></i> {{ start_text }} — {{ end_text }}</span>
+          <span class="gantt-sub-sep">•</span>
+          <span title="Длительность задачи"><i class="fa fa-hourglass-half" aria-hidden="true"></i> {{ duration_label }}</span>
+          {% if try_number %}
+          <span class="gantt-sub-sep">•</span>
+          <span title="Попытка"><i class="fa fa-repeat" aria-hidden="true"></i> попытка {{ try_number }}</span>
+          {% endif %}
+          <span class="gantt-sub-sep">•</span>
+          <span><i class="fa fa-globe" aria-hidden="true"></i> {{ timezone_name }} ({{ timezone_offset }})</span>
+        </div>
+      </div>
+      {% if queries %}
+      <div class="gantt-card-tools">
+        {% if legend %}
+        <div class="gantt-legend gantt-legend--inline" aria-label="Легенда статусов запросов">
+          <span class="gantt-legend-title">Статусы:</span>
+          {% for item in legend %}
+          <span class="gantt-legend-item state-{{ item.state_css }}">
+            <span class="gantt-legend-swatch" aria-hidden="true"></span>{{ item.state }}
+          </span>
+          {% endfor %}
+          {% if show_now_line %}
+          <span class="gantt-legend-item gantt-legend-now">
+            <span class="gantt-legend-now-line" aria-hidden="true"></span>сейчас
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+        <div class="gantt-zoom" role="group" aria-label="Масштаб диаграммы запросов">
+          <span class="gantt-zoom-label" id="gantt-zoom-label">Масштаб</span>
+          <div class="gantt-zoom-buttons" aria-labelledby="gantt-zoom-label">
+            <button type="button" class="gantt-zoom-btn is-active" data-zoom="1" aria-pressed="true" title="Всё окно задачи">1×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="4" aria-pressed="false" title="Приблизить в 4 раза">4×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="12" aria-pressed="false" title="Приблизить в 12 раз">12×</button>
+            <button type="button" class="gantt-zoom-btn" data-zoom="24" aria-pressed="false" title="Приблизить в 24 раза">24×</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if queries %}
+    <div class="gantt-scroll"
+         id="gantt-scroll"
+         tabindex="0"
+         role="region"
+         aria-label="Диаграмма Ганта SQL-запросов задачи {{ display_name }}. Наведите курсор на полосу запроса, чтобы увидеть подробности.">
+      <div class="gantt{% if show_now_line %} gantt--now{% endif %}"
+           id="gantt-chart"
+           data-focus-pct="{{ focus_pct }}"
+           {% if show_now_line %}style="--now-x: {{ now_pct }}%;"{% endif %}>
+
+        <div class="gantt-head" role="row">
+          <div class="gantt-lane-label gantt-head-label" role="columnheader">SQL-запрос</div>
+          <div class="gantt-head-track" role="columnheader" aria-label="Шкала времени окна задачи, {{ timezone_name }}">
+            {% for tick in ticks %}
+            <span class="gantt-tick{% if tick.edge %} is-{{ tick.edge }}{% endif %}" style="left: {{ tick.left }}%;">{{ tick.label }}</span>
+            {% endfor %}
+            {% if show_now_line %}
+            <span class="gantt-now-chip {{ now_chip_class }}" style="left: {{ now_pct }}%;">Сейчас · {{ now_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% for query in queries %}
+        {% set query_url = url_for('gantt.impala_graph', queryid=query.queryid, dag_id=dag_id, run_id=run_id, task_id=task_id, map_index=map_index, date=back_date_iso) if query.queryid else None %}
+        <div class="gantt-row gantt-query-row{% if loop.last %} gantt-query-row--last{% endif %}" role="row">
+          {% if query_url %}
+          <a class="gantt-lane-label gantt-query-label" href="{{ query_url }}" role="rowheader"
+             aria-label="SQL-запрос: {{ query.state }}, длительность {{ query.duration_label }}. Открыть граф выполнения Impala">
+          {% else %}
+          <div class="gantt-lane-label gantt-query-label" role="rowheader">
+          {% endif %}
+            <div class="gantt-query-sql" title="{{ query.sql_short }}">{{ query.sql_short }}</div>
+            <div class="gantt-query-meta">
+              <span class="gantt-badge gantt-badge-sm state-{{ query.state_css }}">{{ query.state }}</span>
+              {% if query.rows_affected is not none %}
+              <span class="gantt-query-rows" title="Затронуто строк">{{ query.rows_affected }} строк</span>
+              {% endif %}
+              {% if query.queryid %}
+              <span class="gantt-query-id" title="Impala query id — клик открывает граф выполнения"><i class="fa fa-sitemap" aria-hidden="true"></i> граф</span>
+              {% endif %}
+              <span class="gantt-query-duration" title="Длительность запроса">{{ query.duration_label }}</span>
+            </div>
+          {% if query_url %}</a>{% else %}</div>{% endif %}
+          <div class="gantt-track gantt-query-track" role="cell">
+            {% if query.bar %}
+            {% if query_url %}
+            <a class="gantt-bar gantt-bar-query state-{{ query.bar.state_css }}{% if query.bar.is_instant %} is-instant{% endif %}"
+               href="{{ query_url }}"
+               style="left: {{ query.bar.left }}%; width: {{ query.bar.width }}%;"
+               tabindex="0"
+               aria-label="SQL-запрос: {{ query.state }}, длительность {{ query.duration_label }}. Открыть граф выполнения Impala"
+               data-tip="{{ query.bar.tip | tojson | forceescape }}">
+              <span class="gantt-bar-label">{{ query.bar.label }}</span>
+            </a>
+            {% else %}
+            <div class="gantt-bar gantt-bar-query state-{{ query.bar.state_css }}{% if query.bar.is_instant %} is-instant{% endif %}"
+                 style="left: {{ query.bar.left }}%; width: {{ query.bar.width }}%;"
+                 tabindex="0"
+                 role="img"
+                 aria-label="SQL-запрос: {{ query.state }}, длительность {{ query.duration_label }}"
+                 data-tip="{{ query.bar.tip | tojson | forceescape }}">
+              <span class="gantt-bar-label">{{ query.bar.label }}</span>
+            </div>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <div class="gantt-card-foot">
+      <div class="gantt-note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        <span>
+          Шкала времени построена по окну задачи: от её старта до завершения (для выполняющейся — до текущего
+          момента). Полоса запроса — от старта до окончания выполнения; мгновенные запросы показаны точкой,
+          выходящие за окно задачи — обрезаны по его границам (полная длительность остаётся в тултипе).
+          Источник данных — маркеры <code>GANTT_SQL</code> в логе задачи (текущая попытка); их пишет
+          рекордер <code>gantt_plugin.record_sql()</code>. Наведите курсор на полосу, чтобы увидеть
+          полный SQL, статус и точное время; кнопки масштаба приближают диаграмму. Запросы с Impala
+          <code>queryid</code> помечены значком «граф»: клик по строке или полосе открывает граф выполнения
+          запроса по профилю из таблицы <code>iquery</code>.
+        </span>
+      </div>
+      <div class="gantt-generated">Данные на {{ generated_at }} · {{ timezone_name }} ({{ timezone_offset }})</div>
+    </div>
+    {% else %}
+    <div class="gantt-empty gantt-empty--inline" aria-labelledby="gantt-queries-empty-title">
+      <div class="gantt-empty-art" aria-hidden="true">
+        <i class="fa fa-database"></i>
+      </div>
+      {% if log_missing %}
+      <h2 class="gantt-empty-title" id="gantt-queries-empty-title">Лог задачи не найден</h2>
+      <p class="gantt-empty-text">
+        Файл лога текущей попытки недоступен веб-серверу (например, логи хранятся во внешнем хранилище).
+        Вернитесь к <a href="{{ back_url }}">задачам запуска</a>.
+      </p>
+      {% else %}
+      <h2 class="gantt-empty-title" id="gantt-queries-empty-title">В логе задачи нет SQL-маркеров</h2>
+      <p class="gantt-empty-text">
+        Задача не сообщала о выполненных SQL-запросах: в её логе нет строк <code>GANTT_SQL</code>.
+        Чтобы страница заполнилась, оберните выполнение запросов рекордером
+        <code>gantt_plugin.record_sql()</code> (см. README).
+        Вернитесь к <a href="{{ back_url }}">задачам запуска</a>.
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block tail_js %}
+  {{ super() }}
+  <script src="{{ url_for('gantt.static', filename='gantt.js') }}"></script>
+{% endblock %}

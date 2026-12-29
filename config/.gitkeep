@@ -1,0 +1,1 @@
+# Keep this directory: the official Airflow docker-compose mounts it to /opt/airflow/config.

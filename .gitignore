@@ -1,0 +1,12 @@
+.env
+logs/
+config/airflow.cfg
+config/webserver_config.py
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db

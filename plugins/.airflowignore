@@ -1,0 +1,4 @@
+# The gantt_plugin package uses relative imports and must be imported as a
+# package; Airflow's by-stem plugin loader would execute its modules as
+# top-level scripts. Registration happens via gantt_plugin_entry.py.
+^gantt_plugin$
